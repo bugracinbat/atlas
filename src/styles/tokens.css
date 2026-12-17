@@ -1,0 +1,24 @@
+:root {
+  color-scheme: dark;
+  --ink: #06101b;
+  --background: #07121e;
+  --panel: #0b1b2a;
+  --panel-deep: #081724;
+  --panel-raised: #11283a;
+  --line: #203b4d;
+  --line-strong: #34556a;
+  --text: #ecf5f8;
+  --muted: #a5bbc9;
+  --dim: #8aa7b8;
+  --cyan: #22d3ee;
+  --cyan-bright: #76e6f4;
+  --amber: #fbbf24;
+  --mint: #2dd4bf;
+  --danger: #fb7185;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --space: 4px;
+  --focus: 0 0 0 3px #22d3ee70;
+  --font: Arial, Helvetica, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}

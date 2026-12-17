@@ -1,0 +1,23 @@
+# Roadmap
+
+The roadmap is proposed and may be revised as requirements and data interoperability become clearer. Each phase should have a reviewable PR, automated checks and documentation.
+
+| Phase | Scope | Exit criteria |
+| --- | --- | --- |
+| 01 | Foundation and design system | Responsive shell, accessible controls, map preview, tests, CI, documentation |
+| 02 | 3D Earth engine | Real 3D globe, camera and geographic picking |
+| 03 | Geospatial infrastructure | Typed geographic layers, validated geometry and data contracts |
+| 04 | Country intelligence | Sourced country indicators with provenance |
+| 05 | Energy networks | Verified energy assets, status and source attribution |
+| 06 | Transportation | Sourced rail and port networks, marine references |
+| 07 | Corridor builder | Editable hypothetical geographic connections and validation |
+| 08 | Simulation engine | Versioned models, units, reproducible execution |
+| 09 | Scenario comparison | Baseline and sensitivity analyses |
+| 10 | Temporal intelligence | Historical and hypothetical temporal layers |
+| 11 | Network analytics | Graph algorithms, bottlenecks and connectivity |
+| 12 | Persistence and backend | Spatial storage, APIs, saved scenarios and ingestion |
+| 13 | Performance and reliability | Profiling, workers, regression budgets, recovery |
+| 14 | Production readiness | Security review, accessibility audit, deployment |
+| 15 | Documentation and release | Flagship demo, architecture and release checklist |
+
+No planned milestone is a claim of current functionality. Phase 1 validates the product direction; Phase 2 is the first real 3D implementation.

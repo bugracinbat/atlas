@@ -1,0 +1,2 @@
+# Contributing
+Use Node 24 and the committed npm lockfile. Start from the latest main branch, make a focused feature branch, and submit a PR. Run `npm ci`, `npm run check` and `npm run test:e2e` (install Playwright Chromium first). Review desktop and mobile layouts; update relevant docs and tests. Changes to datasets require provenance, licensing and schema notes. Changes to models require documented formulas, units and boundary tests. Keep hypothetical and observed values distinctly labeled. Never commit secrets or paid service credentials.
