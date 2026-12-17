@@ -5,7 +5,7 @@ test("workspace loads, has a map, and fits the viewport",async({page})=>{
   const errors:string[]=[];page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   await expect(page.getByRole("heading",{name:"Trans-Caspian corridor"})).toBeVisible();
-  await expect(page.getByRole("img",{name:/Cartographic preview/})).toBeVisible();
+  await expect(page.getByRole("img",{name:/Interactive 3D globe/})).toBeVisible();
   await expect(page.getByText("Hypothetical scenario",{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   expect(errors).toEqual([]);
@@ -20,7 +20,9 @@ test("layers, search, view controls, and inspector are functional",async({page})
   await expect(page.getByRole("button",{name:"Globe",exact:true})).toHaveAttribute("aria-pressed","true");
   await page.getByRole("button",{name:"Zoom in"}).click();
   await page.getByRole("button",{name:"Reset map view"}).click();
-  await expect(page.getByRole("button",{name:"Region",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByRole("button",{name:"Globe",exact:true})).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:"Region",exact:true}).click();
+  await expect(page.getByRole("img",{name:/Cartographic preview/})).toBeVisible();
   await page.getByRole("button",{name:"Collapse layers"}).click();
   await expect(page.getByRole("textbox",{name:"Search hubs"})).not.toBeVisible();
   await page.getByRole("button",{name:"Expand layers"}).click();
@@ -43,4 +45,36 @@ test("baseline accessibility scan",async({page})=>{
   await page.goto("/");
   const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
   expect(result.violations).toEqual([]);
+});
+
+test("WebGL renders, rotates with keyboard, zooms and focuses hubs",async({page})=>{
+  await page.goto("/");
+  const globe=page.getByRole("img",{name:/Interactive 3D globe/});
+  await expect(globe).toHaveAttribute("data-camera",/^-?[0-9.]+,/);
+  await expect(page.getByText("3D globe · WebGL",{exact:true})).toBeVisible();
+  const before=await globe.getAttribute("data-camera");
+  await globe.focus();await globe.press("ArrowRight");
+  await expect(globe).not.toHaveAttribute("data-camera",before!);
+  await page.getByRole("button",{name:"Zoom in"}).click();
+  await expect(globe).toHaveAttribute("data-zoom","1.200");
+  await page.getByRole("button",{name:"Istanbul Türkiye"}).click();
+  await expect(globe).toHaveAttribute("data-selected","istanbul");
+  await page.getByRole("button",{name:"Reset map view"}).click();
+  await expect(globe).toHaveAttribute("data-zoom","1.000");
+});
+test("uses a functional 2D fallback when WebGL is unavailable",async({page})=>{
+  await page.addInitScript(()=>{
+    const original=HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype,"getContext",{value:function(this:HTMLCanvasElement,kind:string,...args:unknown[]){
+      return kind.startsWith("webgl")?null:Reflect.apply(original,this,[kind,...args]);
+    }});
+  });
+  await page.goto("/");
+  await expect(page.getByText("2D globe fallback",{exact:true})).toBeVisible();
+  await expect(page.getByText(/WebGL unavailable/)).toBeVisible();
+  await expect(page.getByRole("img",{name:/Cartographic preview/})).toBeVisible();
+  await page.getByRole("button",{name:"Region",exact:true}).click();
+  await expect(page.getByRole("img",{name:/Cartographic preview/})).toBeVisible();
+  await page.getByRole("button",{name:"Globe",exact:true}).click();
+  await expect(page.getByText("2D globe fallback",{exact:true})).toBeVisible();
 });

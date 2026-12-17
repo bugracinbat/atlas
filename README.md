@@ -4,24 +4,25 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 1 — v0.1.0: a working, responsive application shell with a local cartographic preview and a deliberately narrow deterministic throughput model. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 2 — v0.2.0: a real interactive WebGL globe with locally generated geographic textures, 2D fallback, and a deliberately narrow deterministic throughput model. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
 ![ATLAS desktop workspace showing the hypothetical Trans-Caspian corridor](docs/screenshots/desktop.webp)
 
-[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the actual Phase 1 production build.
+[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the actual Phase 2 production build.
 
 ## Explore the foundation
 
-- Switch between regional Mercator and global orthographic projections.
+- Rotate the 3D globe with mouse drag, touch or arrow keys; zoom via wheel, pinch or labeled controls. Select a hub to focus the camera.
+- Switch to the 2D regional Mercator map. If WebGL is unavailable or context is lost, a 2D orthographic globe remains usable.
 - Enable or disable illustrative energy, rail, maritime, hub and boundary layers.
 - Search geographic reference hubs, then inspect their location and country.
 - Adjust annual capacity and utilization, apply the inputs and see calculated throughput and unused capacity.
 - Select an illustrative scenario year; it labels the scenario and does not change the model.
 - Collapse the layer and scenario panels; use the same workflow on mobile.
 
-The reference map uses bundled Natural Earth country data rather than a remote basemap service. Every drawn connection is hypothetical, including links between real cities. No account, API key or paid map service is required.
+Both renderers use bundled Natural Earth country data rather than a remote basemap service. The 3D globe is a shaded sphere with a generated cartographic texture, not satellite imagery or terrain elevation. Every drawn connection is hypothetical, including links between real cities. No account, API key or paid map service is required.
 
 ## Quick start
 
@@ -48,7 +49,7 @@ The E2E suite starts the production server; build first. If Chromium is already 
 flowchart LR
   A[Next.js App Router] --> W[Client workspace]
   W --> U[Reusable controls and design tokens]
-  W --> M[Canvas map preview]
+  W --> M[WebGL globe / Canvas fallback]
   W --> S[Pure scenario domain]
   M --> N[Bundled Natural Earth TopoJSON]
   M --> D[Reference hubs and hypothetical links]
@@ -58,13 +59,13 @@ flowchart LR
 | Concern | Current implementation |
 | --- | --- |
 | Application | Next.js App Router, React, TypeScript |
-| Cartography | D3 geographic projections, Canvas 2D, TopoJSON |
+| Cartography | Three.js WebGL, OrbitControls, D3 geographic projections, Canvas 2D fallback, TopoJSON |
 | Styling | CSS custom properties, responsive grid, Lucide icons |
 | Model | Pure typed capacity and utilization calculation |
 | Quality | ESLint, strict TypeScript, Vitest, Playwright, axe-core |
 | CI | GitHub Actions: quality and browser jobs |
 
-No backend, authentication, spatial database, 3D terrain, or persisted scenarios exist yet. These are future milestones, not claims about the current build.
+No backend, authentication, spatial database, measured 3D terrain, satellite imagery, or persisted scenarios exist yet. These are future milestones, not claims about the current build.
 
 ## Documentation
 
@@ -75,6 +76,8 @@ No backend, authentication, spatial database, 3D terrain, or persisted scenarios
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Globe engine](docs/globe-engine.md) | Rendering lifecycle, camera, performance constraints and fallback |
+| [ADR 0003](docs/adr/0003-three-globe.md) | Why WebGL and local cartography |
 | [ADR 0002](docs/adr/0002-scenario-boundaries.md) | Why simulation logic is independent and deterministic |
 | [Contributing](CONTRIBUTING.md) | Development and review workflow |
 | [Security](SECURITY.md) | Reporting, privacy and supply-chain boundaries |
@@ -86,6 +89,7 @@ No backend, authentication, spatial database, 3D terrain, or persisted scenarios
 app/                    Next.js layout, metadata, route and global styles
 src/components/         Workspace, map rendering, reusable controls
 src/domain/             Typed reference data and deterministic calculations
+src/geospatial/         WebGL engine, textures and pure sphere math
 src/styles/             Semantic design tokens
 tests/                  Unit and browser tests
 docs/                   Design, data methodology, roadmap, ADRs
