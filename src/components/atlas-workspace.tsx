@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
+import dynamic from "next/dynamic";
+import { clampZoom, ZOOM_LIMITS } from "@/src/geospatial/sphere";
 import { Anchor, ArrowDownRight, ArrowUpRight, ChartNoAxesColumnIncreasing, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Compass, Crosshair, Earth, FlaskConical, Globe2, Layers, Map, MapPin, Minus, Plus, Search, Settings2, Ship, TrainFront, Zap } from "lucide-react";
 import { MapPreview } from "./map-preview";
 import { IconButton, RangeField, SectionHeading, StatusBadge, Toggle } from "./ui";
 import { calculateThroughput, defaultLayers, filterHubs, hubs, layers, scenarioBounds, type Hub, type LayerSettings, type ScenarioInput } from "@/src/domain/scenario";
 
+const GlobeViewport = dynamic(() => import("./globe-viewport"), { ssr: false, loading: () => <div className="globe-loading" role="status">Loading globe…</div> });
 const layerIcons = { energy: Zap, rail: TrainFront, maritime: Ship, ports: Anchor, boundaries: Map };
 const initialInput: ScenarioInput = {capacity:20,utilization:75};
 export function AtlasWorkspace() {
@@ -12,7 +15,10 @@ export function AtlasWorkspace() {
   const [search,setSearch]=useState("");
   const [selected,setSelected]=useState(hubs[4]);
   const [zoom,setZoom]=useState(1);
-  const [view,setView]=useState<"region"|"globe">("region");
+  const [view,setView]=useState<"region"|"globe">("globe");
+  const [globeUnavailable,setGlobeUnavailable]=useState(false);
+  const [globeReady,setGlobeReady]=useState(false);
+  const [resetKey,setResetKey]=useState(0);
   const [input,setInput]=useState<ScenarioInput>(initialInput);
   const [result,setResult]=useState<ScenarioInput>(initialInput);
   const [year,setYear]=useState(2035);
@@ -31,9 +37,9 @@ export function AtlasWorkspace() {
       <div className="topbar-center"><span className="nav-current"><Map size={17}/> Explore</span><div className="scenario-name"><span>Scenario</span><strong>Trans-Caspian corridor</strong></div></div>
       <div className="topbar-end"><StatusBadge><FlaskConical size={14}/> Hypothetical scenario</StatusBadge><IconButton label="About this preview" onClick={()=>setHelpOpen(v=>!v)} aria-expanded={helpOpen}><CircleHelp size={19}/></IconButton></div>
     </header>
-    {helpOpen&&<aside className="help-panel" aria-label="About this preview"><strong>Phase 1 · Cartographic preview</strong><p>Country boundaries use Natural Earth data. Proposed links and model inputs are illustrative, not current infrastructure or forecasts. Real 3D terrain and validated datasets arrive in subsequent phases.</p><button className="text-button" onClick={()=>setHelpOpen(false)}>Close information</button></aside>}
+    {helpOpen&&<aside className="help-panel" aria-label="About this preview"><strong>Phase 2 · 3D globe engine</strong><p>The globe uses Natural Earth cartography on a shaded WebGL sphere. The regional map works without WebGL. Proposed links and inputs are illustrative, not current infrastructure or forecasts; terrain elevation and satellite imagery are not included.</p><button className="text-button" onClick={()=>setHelpOpen(false)}>Close information</button></aside>}
     <main id="main-workspace" className="workspace">
-      <div className="workspace-title"><div><div className="eyebrow"><span className="live-dot"/> SCENARIO WORKSPACE</div><h1>Trans-Caspian corridor</h1><p>Explore the network. Model a different future.</p></div><span className="preview-label">Foundation preview · v0.1</span></div>
+      <div className="workspace-title"><div><div className="eyebrow"><span className="live-dot"/> SCENARIO WORKSPACE</div><h1>Trans-Caspian corridor</h1><p>Explore the network. Model a different future.</p></div><span className="preview-label">Globe preview · v0.2</span></div>
       <div className={`workspace-grid ${!layersOpen?"no-layers":""} ${!scenarioOpen?"no-scenario":""}`}>
         <aside className="panel layers-panel" aria-label="Map layers">
           <SectionHeading icon={<Layers size={18}/>} action={<IconButton label={layersOpen?"Collapse layers":"Expand layers"} onClick={()=>setLayersOpen(v=>!v)} aria-expanded={layersOpen}>{layersOpen?<ChevronLeft size={19}/>:<ChevronRight size={19}/>}</IconButton>}>Layers</SectionHeading>
@@ -43,13 +49,17 @@ export function AtlasWorkspace() {
             <div className="section-kicker">NETWORK LAYERS</div>
             <div className="layer-list">{layers.map(layer=>{const Icon=layerIcons[layer.id];return <Toggle key={layer.id} label={layer.label} description={layer.description} icon={<Icon size={19} strokeWidth={1.7}/>} checked={layerSettings[layer.id]} onChange={value=>setLayerSettings(v=>({...v,[layer.id]:value}))}/>;})}</div>
             <div className="legend"><h3>Map legend</h3><div><span className="legend-line proposed"/>Hypothetical connection</div><div><span className="legend-line border-line"/>Country boundary</div><div><span className="legend-dot"/>Reference hub</div></div>
-            <div className="layer-foot"><Earth size={16}/><span>Natural Earth · 1:110m<br/><small>Generalized boundaries</small></span></div>
+            <div className="layer-foot"><Earth size={16}/><span>Natural Earth · 1:50m / 110m<br/><small>Generalized boundaries</small></span></div>
           </div>}
         </aside>
-        <section className="map-panel panel" aria-label="Interactive map preview">
-          <div className="map-top"><div className="map-caption"><span className="live-dot"/><span>{view==="region"?"Regional projection":"Global projection"}</span></div><div className="segmented" aria-label="Map projection"><button type="button" aria-pressed={view==="region"} onClick={()=>{setView("region");setZoom(1);}}>Region</button><button type="button" aria-pressed={view==="globe"} onClick={()=>{setView("globe");setZoom(1);}}>Globe</button></div></div>
-          <MapPreview layers={layerSettings} view={view} zoom={zoom} selected={selected.id} onSelect={pickHub}/>
-          <div className="map-controls"><div className="compass" aria-hidden="true"><Compass size={24} strokeWidth={1.4}/><span>N</span></div><div className="control-stack"><IconButton label="Zoom in" disabled={zoom>=1.8} onClick={()=>setZoom(v=>Math.min(1.8,v+.2))}><Plus size={20}/></IconButton><IconButton label="Zoom out" disabled={zoom<=.6} onClick={()=>setZoom(v=>Math.max(.6,v-.2))}><Minus size={20}/></IconButton></div><IconButton label="Reset map view" onClick={()=>{setZoom(1);setView("region");}}><Crosshair size={19}/></IconButton></div>
+        <section className={`map-panel panel ${view==="globe"&&!globeUnavailable?"globe-panel":""}`} aria-label="Interactive map preview">
+          <div className="map-top"><div className="map-caption"><span className="live-dot"/><span>{view==="region"?"Regional projection":globeUnavailable?"2D globe fallback":globeReady?"3D globe · WebGL":"Loading globe"}</span></div><div className="segmented" aria-label="Map projection"><button type="button" aria-pressed={view==="region"} onClick={()=>{setView("region");setZoom(1);setGlobeReady(false);}}>Region</button><button type="button" aria-pressed={view==="globe"} onClick={()=>{if(view!=="globe"||globeUnavailable){setView("globe");setZoom(1);setGlobeUnavailable(false);setGlobeReady(false);}}}>Globe</button></div></div>
+          {view==="globe"&&!globeUnavailable
+            ? <GlobeViewport layers={layerSettings} zoom={zoom} selected={selected.id} resetKey={resetKey} onSelect={pickHub} onZoom={setZoom} onReady={()=>setGlobeReady(true)} onUnavailable={()=>{setGlobeUnavailable(true);setGlobeReady(false);}}/>
+            : <MapPreview layers={layerSettings} view={view} zoom={zoom} selected={selected.id} onSelect={pickHub}/>}
+          {view==="globe"&&globeUnavailable&&<div className="globe-fallback" role="status">WebGL unavailable. Showing the 2D globe. <button type="button" onClick={()=>{setGlobeUnavailable(false);setGlobeReady(false);}}>Retry 3D</button></div>}
+          {view==="globe"&&globeReady&&!globeUnavailable&&<div className="globe-hint">Drag to rotate · Scroll or pinch to zoom</div>}
+          <div className="map-controls"><div className="compass" aria-hidden="true"><Compass size={24} strokeWidth={1.4}/><span>N</span></div><div className="control-stack"><IconButton label="Zoom in" disabled={zoom>=ZOOM_LIMITS.max-.001} onClick={()=>setZoom(v=>clampZoom(v+.2))}><Plus size={20}/></IconButton><IconButton label="Zoom out" disabled={zoom<=ZOOM_LIMITS.min+.001} onClick={()=>setZoom(v=>clampZoom(v-.2))}><Minus size={20}/></IconButton></div><IconButton label="Reset map view" onClick={()=>{setZoom(1);setResetKey(v=>v+1);}}><Crosshair size={19}/></IconButton></div>
           <div className="map-bottom"><div className="map-inspector"><MapPin size={18}/><div><strong>{selected.name}</strong><span>{selected.country} · Reference hub</span></div></div><span className="map-scale">Illustrative network<br/><small>No live infrastructure data</small></span></div>
         </section>
         <aside className="panel scenario-panel" aria-label="Scenario builder">
@@ -66,6 +76,6 @@ export function AtlasWorkspace() {
       <section className="panel timeline" aria-label="Illustrative scenario year"><div className="timeline-heading"><span>Scenario year</span><strong>{year}</strong></div><div className="timeline-slider"><input aria-label="Scenario year" type="range" min="2026" max="2040" value={year} onChange={e=>setYear(Number(e.target.value))}/><div><span>2026</span><span>2030</span><span>2035</span><span>2040</span></div></div><span className="timeline-note">Year is a label, not a forecast</span></section>
       <section className="panel outcomes" aria-label="Illustrative model outcomes"><div className="outcome-heading"><div><span className="section-kicker">MODEL PREVIEW · {year}</span><h2>Selected outcomes</h2></div><StatusBadge>Illustrative inputs</StatusBadge></div><div className="outcome-grid"><div className="metric"><span>Annual capacity</span><strong>{result.capacity.toFixed(1)} <small>Mt/yr</small></strong><div className="metric-track"><span style={{width:`${result.capacity/40*100}%`}}/></div></div><div className="metric"><span>Annual throughput</span><strong className="metric-accent">{throughput.toFixed(1)} <small>Mt/yr</small></strong><div className="metric-track"><span className="mint" style={{width:`${throughput/40*100}%`}}/></div></div><div className="metric"><span>Unused capacity</span><strong>{(result.capacity-throughput).toFixed(1)} <small>Mt/yr</small></strong><div className="metric-caption"><ArrowDownRight size={15}/> {100-result.utilization}% unutilized</div></div></div></section>
     </main>
-    <footer className="footer"><span>ATLAS · Foundation release</span><span>Geographic preview: Natural Earth · Hypothetical routes</span></footer>
+    <footer className="footer"><span>ATLAS · Globe engine release</span><span>Geographic preview: Natural Earth · Hypothetical routes</span></footer>
   </div>;
 }

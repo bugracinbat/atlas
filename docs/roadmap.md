@@ -20,4 +20,4 @@ The roadmap is proposed and may be revised as requirements and data interoperabi
 | 14 | Production readiness | Security review, accessibility audit, deployment |
 | 15 | Documentation and release | Flagship demo, architecture and release checklist |
 
-No planned milestone is a claim of current functionality. Phase 1 validates the product direction; Phase 2 is the first real 3D implementation.
+No planned milestone is a claim of current functionality. Phase 1 validates the product direction; Phase 2 introduces a real interactive 3D sphere, local cartography and resilient Canvas fallback. Measured terrain and verified infrastructure remain future work.
