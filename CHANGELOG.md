@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — Geospatial infrastructure
+- Typed asset catalog shared by WebGL and Canvas; independent lifecycle assertions and evidence labels.
+- Atomic local GeoJSON import and clear, bounded Point/LineString validation, fictional sample download, metadata search and status filters.
+- Point/line selection and inspector with approximate spherical surface length, midpoint and source attribution.
+- Incremental WebGL asset registry and disposal of removed line geometries.
+- Parser, geometry and import regression tests, screenshots and ADR 0004.
+
 ## 0.2.0 — Globe engine
 - Three.js WebGL sphere with Natural Earth 1:50m cartographic textures, atmospheric rim and hypothetical curved route overlays.
 - Orbit with pointer/touch/keyboard, synchronized camera zoom, focus selected hubs and reset.

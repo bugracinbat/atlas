@@ -3,7 +3,7 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 2 boundaries
+## Phase 3 boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
@@ -13,6 +13,8 @@ ATLAS separates an interactive geographic workspace from domain modeling, scenar
 | `src/components/globe-viewport.tsx` | React lifecycle bridge for lazy-loaded WebGL renderer | Three.js engine |
 | `src/geospatial/` | Globe engine, texture creation, sphere and camera math | Three.js, D3, TopoJSON |
 | `src/components/map-preview.tsx` | Draw projected geography and reference links, pointer selection | Canvas, d3-geo, topojson-client |
+| `src/domain/assets.ts` | Typed catalog, bounded GeoJSON decoder, filtering, evidence labels, spherical lengths | D3 geographic math |
+| `src/components/asset-catalog.tsx` | Local import, catalog and feature inspector | React, domain |
 | `src/domain/scenario.ts` | Reference data, types, search and pure throughput evaluation | No framework |
 | `src/styles/tokens.css` | Semantic color and sizing values | CSS |
 
@@ -34,12 +36,12 @@ sequenceDiagram
 ```
 
 ## Rendering and state
-The default map is a client-only real WebGL sphere with local 1:50m cartographic textures and 3D curved route overlays. The regional view and WebGL fallback use the original Canvas 2D renderer with generalized geography. WebGL draws on demand for control changes, property updates, resize and bounded focus animation. Pixel ratio is capped at 1.5 for WebGL and 2 for Canvas 2D. The sphere is not measured terrain or satellite imagery. Geographic points use longitude/latitude in decimal degrees. Layer settings, selected hub, projection, zoom, input and applied model values are local state. No persistence, network requests or background simulation service is required.
+The default map is a client-only real WebGL sphere with local 1:50m cartographic textures and 3D curved route overlays. The regional view and WebGL fallback use the original Canvas 2D renderer with generalized geography. WebGL draws on demand for control changes, property updates, resize and bounded focus animation. Pixel ratio is capped at 1.5 for WebGL and 2 for Canvas 2D. The sphere is not measured terrain or satellite imagery. Geographic points use longitude/latitude in decimal degrees. Layer settings, status filter, selected asset, projection, zoom, imported dataset, input and applied model values are local state. The workspace derives a shared visible asset array consumed by both renderers. The WebGL engine diffs by immutable asset identity to reuse unchanged GPU objects and disposes removed line geometries; Canvas draws from the same feature list. The asset parser validates the entire collection before state replacement. No persistence, network requests or background simulation service is required.
 
 The canvas has an accessible description; the same reference hubs are available in the DOM search results, and hub selection is not pointer-only. The viewport is a responsive grid with stacked panels on narrow screens. Focus states, accessible switch names, explicit range labels and reduced-motion preferences are implemented.
 
 ## Proposed evolution
-Phase 2 selected Three.js with a custom sphere behind a renderer boundary (ADR 0003). Real camera controls and picking are implemented; terrain and provider-backed imagery remain optional future additions. Later phases should introduce verified datasets with version, license, observation date and asset status. Domain modeling should remain independent of rendering and transport. A PostGIS API and background processing may be introduced once dataset size and persistence requirements justify their complexity.
+Phase 2 selected Three.js with a custom sphere behind a renderer boundary (ADR 0003). Real camera controls and picking are implemented; terrain and provider-backed imagery remain optional future additions. A later phase should introduce verified datasets with version, license, observation date and asset status. Domain modeling should remain independent of rendering and transport. A PostGIS API and background processing may be introduced once dataset size and persistence requirements justify their complexity.
 
 Target execution flow (not implemented):
 1. Validate and normalize source data.
@@ -52,4 +54,4 @@ Target execution flow (not implemented):
 Avoid coupling a calculation to a particular UI selection, importing server-only data into client components, or using AI-generated numbers as source data.
 
 ## Limitations
-The current preview has no authoritative asset status, real path geometry, snapping, drag-to-pan, geographic distance model, costs, uncertainty estimates, or real-time feed. The year slider is a label only. It is intentionally honest and extensible rather than prematurely complex.
+The current catalog has no authoritative asset status, route feasibility, snapping, drag-to-pan in the 2D map, surveyed lengths, costs, uncertainty estimates, or real-time feed. Spherical length is computed from supplied vertices, not a navigational route. The year slider is a label only. It is intentionally honest and extensible rather than prematurely complex.

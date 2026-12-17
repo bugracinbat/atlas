@@ -4,25 +4,27 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 2 — v0.2.0: a real interactive WebGL globe with locally generated geographic textures, 2D fallback, and a deliberately narrow deterministic throughput model. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 3 — v0.3.0: a typed infrastructure catalog, validated local GeoJSON imports, feature inspection, synchronized 3D and 2D rendering, and a deliberately narrow deterministic throughput model. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
 ![ATLAS desktop workspace showing the hypothetical Trans-Caspian corridor](docs/screenshots/desktop.webp)
 
-[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the actual Phase 2 production build.
+[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the actual Phase 3 production build.
 
 ## Explore the foundation
 
 - Rotate the 3D globe with mouse drag, touch or arrow keys; zoom via wheel, pinch or labeled controls. Select a hub to focus the camera.
 - Switch to the 2D regional Mercator map. If WebGL is unavailable or context is lost, a 2D orthographic globe remains usable.
 - Enable or disable illustrative energy, rail, maritime, hub and boundary layers.
-- Search geographic reference hubs, then inspect their location and country.
+- Search the infrastructure asset catalog, inspect reference hubs and select hypothetical or imported features.
+- Import a bounded GeoJSON FeatureCollection of points and lines, inspect declared provenance and approximate surface length, and filter by layer/evidence status.
+- Download the fictional example dataset from the catalog to try an import. Local imports are temporary, atomic and never treated as independently verified.
 - Adjust annual capacity and utilization, apply the inputs and see calculated throughput and unused capacity.
 - Select an illustrative scenario year; it labels the scenario and does not change the model.
 - Collapse the layer and scenario panels; use the same workflow on mobile.
 
-Both renderers use bundled Natural Earth country data rather than a remote basemap service. The 3D globe is a shaded sphere with a generated cartographic texture, not satellite imagery or terrain elevation. Every drawn connection is hypothetical, including links between real cities. No account, API key or paid map service is required.
+Both renderers use bundled Natural Earth country data rather than a remote basemap service. The 3D globe is a shaded sphere with a generated cartographic texture, not satellite imagery or terrain elevation. Built-in connections are hypothetical, including links between real cities. Imported claims are marked unverified unless explicitly hypothetical. No account, API key or paid map service is required.
 
 ## Quick start
 
@@ -51,8 +53,10 @@ flowchart LR
   W --> U[Reusable controls and design tokens]
   W --> M[WebGL globe / Canvas fallback]
   W --> S[Pure scenario domain]
+  W --> C[Validated asset catalog]
+  C --> M
   M --> N[Bundled Natural Earth TopoJSON]
-  M --> D[Reference hubs and hypothetical links]
+  C --> D[Built-in reference assets / local GeoJSON]
   S --> R[Deterministic results]
 ```
 
@@ -65,7 +69,7 @@ flowchart LR
 | Quality | ESLint, strict TypeScript, Vitest, Playwright, axe-core |
 | CI | GitHub Actions: quality and browser jobs |
 
-No backend, authentication, spatial database, measured 3D terrain, satellite imagery, or persisted scenarios exist yet. These are future milestones, not claims about the current build.
+No backend, authentication, spatial database, verified infrastructure feed, measured 3D terrain, satellite imagery, or persisted scenarios exist yet. These are future milestones, not claims about the current build.
 
 ## Documentation
 
@@ -76,6 +80,8 @@ No backend, authentication, spatial database, measured 3D terrain, satellite ima
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Infrastructure asset contract](docs/infrastructure-assets.md) | GeoJSON schema, validation, evidence and spatial calculations |
+| [ADR 0004](docs/adr/0004-asset-catalog.md) | Shared catalog and trust boundary |
 | [Globe engine](docs/globe-engine.md) | Rendering lifecycle, camera, performance constraints and fallback |
 | [ADR 0003](docs/adr/0003-three-globe.md) | Why WebGL and local cartography |
 | [ADR 0002](docs/adr/0002-scenario-boundaries.md) | Why simulation logic is independent and deterministic |
@@ -88,7 +94,7 @@ No backend, authentication, spatial database, measured 3D terrain, satellite ima
 ```text
 app/                    Next.js layout, metadata, route and global styles
 src/components/         Workspace, map rendering, reusable controls
-src/domain/             Typed reference data and deterministic calculations
+src/domain/             Typed asset catalog, validators, spatial and scenario calculations
 src/geospatial/         WebGL engine, textures and pure sphere math
 src/styles/             Semantic design tokens
 tests/                  Unit and browser tests
@@ -100,6 +106,6 @@ See the roadmap for future geospatial, simulation, and backend features. Actual 
 
 ## Data notice
 
-Natural Earth public-domain geographic data is distributed by the world-atlas package. Country boundaries are generalized for visualization and do not communicate a political position. Reference hub coordinates are approximate illustrative points. Routes are not verified existing or planned assets. See [data methodology](docs/data-methodology.md) for details.
+Natural Earth public-domain geographic data is distributed by the world-atlas package. Country boundaries are generalized for visualization and do not communicate a political position. Reference hub coordinates are approximate illustrative points. Built-in routes are not verified existing or planned assets; imported claims and source metadata are explicitly unverified. See [data methodology](docs/data-methodology.md) for details.
 
 A project software license has not been selected; rights in third-party packages and data remain governed by their respective terms.

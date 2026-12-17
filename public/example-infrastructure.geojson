@@ -1,0 +1,15 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature", "id": "demo-terminal",
+      "geometry": {"type": "Point", "coordinates": [55.0, 40.0]},
+      "properties": {"name": "Illustrative freight terminal", "category": "ports", "status": "hypothetical", "source": "ATLAS fictional import exercise — not a real terminal"}
+    },
+    {
+      "type": "Feature", "id": "demo-connector",
+      "geometry": {"type": "LineString", "coordinates": [[49.87,40.41],[51.4,40.2],[55.0,40.0]]},
+      "properties": {"name": "Illustrative Caspian connector", "category": "maritime", "status": "hypothetical", "source": "ATLAS fictional import exercise — not an actual route"}
+    }
+  ]
+}

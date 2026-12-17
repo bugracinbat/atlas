@@ -5,7 +5,7 @@ ATLAS now renders a real 3D sphere through Three.js WebGL, while retaining the C
 ## Render pipeline
 1. Load the client-only globe module on demand using Next.js dynamic import.
 2. Convert bundled Natural Earth 1:50m topology into equirectangular textures. Land/ocean fill, graticule and decorative texture provide map context. Draw country boundaries as a separate transparent texture.
-3. Render a shaded sphere, atmosphere rim, reference hub markers and dashed great-circle links. Occlusion and picking use the sphere geometry, not a flat screen-distance approximation.
+3. Render a shaded sphere, atmosphere rim, typed point markers and dashed great-circle links. Occlusion and picking use the sphere geometry, not a flat screen-distance approximation.
 4. Map camera interaction into OrbitControls, synchronizing React zoom state.
 5. Queue a frame on change, resize or a short focus tween. Dispose geometries, materials, textures, controls, listeners and scheduled frames on unmount.
 
@@ -25,7 +25,7 @@ Longitude/latitude are decimal degrees. The sphere has a unit radius; longitude 
 
 - Pointer/touch drag rotates the globe; wheel/pinch zooms.
 - Focus the canvas and use arrow keys to rotate. The zoom buttons are keyboard-operable independently of the canvas.
-- Select a reference hub in search or the inspector to focus the camera. Visible markers may also be selected by pointer.
+- Select an asset in search or the inspector to focus the camera. Visible points and lines may also be selected by pointer.
 - Reset restores the corridor-facing globe orientation and baseline zoom without leaving the current renderer.
 - Focus tween is bypassed when reduced motion is requested.
 - The regional 2D map remains selectable; unsupported WebGL, shader errors or context loss activate a labeled orthographic fallback with retry.
@@ -33,7 +33,7 @@ Longitude/latitude are decimal degrees. The sphere has a unit radius; longitude 
 ## Rendering safeguards
 - 2,048 × 1,024 texture resolution cap; separate boundary texture.
 - Device pixel ratio capped at 1.5 for WebGL.
-- Shared marker geometry/materials, bounded route vertices.
+- Shared marker geometry and evidence-based materials, bounded import positions, angularly sampled great-circle segments. Unchanged asset objects survive filter updates; removed geometries are disposed.
 - Event-driven rendering rather than a permanent animation loop.
 - Client-only code splitting; no remote map provider or access token.
 - Resize observer and explicit disposal; renderer cleanup on projection changes.
@@ -41,7 +41,7 @@ Longitude/latitude are decimal degrees. The sphere has a unit radius; longitude 
 These are engineering constraints, not measured FPS claims. Software-rendered Chromium is used in automated tests; hardware/mobile GPU benchmarking and long-session memory profiling remain future work.
 
 ## Accessibility and tests
-The canvas describes controls and the hypothetical status; hub search and scenario list are available as standard DOM controls. Tests assert camera state, zoom, route layer UI controls, hub selection, responsive layout and fallback when WebGL cannot be acquired, plus baseline axe scans. Geometry tests cover orientation, radius, antimeridian interpolation, fit and validation. Automated checks are not a full manual accessibility audit.
+The canvas describes controls and the hypothetical status; hub search and scenario list are available as standard DOM controls. Tests assert camera state, zoom, route layer UI controls, asset selection, responsive layout and fallback when WebGL cannot be acquired, plus baseline axe scans. Geometry tests cover orientation, radius, antimeridian interpolation, fit and validation. Automated checks are not a full manual accessibility audit.
 
 ## Source and limitations
 Natural Earth generalized data is redistributed via world-atlas. Decorative shading is not observed terrain. The globe is a unit sphere, so it is not a precision GIS measurement system. Future phases may evaluate licensed terrain tiles, geodesic calculations and validated assets if they serve product needs.

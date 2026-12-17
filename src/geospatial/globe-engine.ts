@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { hubs, illustrativeRoutes, type Hub, type LayerSettings } from "@/src/domain/scenario";
+import { assetAnchor, distanceKm, evidenceColors, type Asset, type EvidenceStatus } from "@/src/domain/assets";
 import { clampZoom, fitDistance, GLOBE_CENTER, greatCirclePoints, toCartesian, ZOOM_LIMITS } from "./sphere";
 import { createTextures } from "./texture";
 
-type Callbacks={ select:(hub:Hub)=>void; zoom:(value:number)=>void; unavailable:()=>void };
-export type GlobeEngine={ setLayers:(layers:LayerSettings)=>void; select:(id:string,focus?:boolean)=>void; setZoom:(zoom:number)=>void; reset:()=>void; dispose:()=>void };
+type Callbacks={ select:(asset:Asset)=>void; zoom:(value:number)=>void; unavailable:()=>void };
+export type GlobeEngine={ setAssets:(assets:readonly Asset[],boundaries:boolean)=>void; select:(id:string,focus?:boolean)=>void; setZoom:(zoom:number)=>void; reset:()=>void; dispose:()=>void };
 const vector=(point:ReturnType<typeof toCartesian>)=>new THREE.Vector3(...point);
 
 export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks):GlobeEngine {
@@ -35,40 +35,45 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
     side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
   });
   const atmosphere=new THREE.Mesh(sphere,rimMaterial);atmosphere.scale.setScalar(1.045);scene.add(atmosphere);
-  const routeGroups={rail:new THREE.Group(),maritime:new THREE.Group(),energy:new THREE.Group()};
-  const routeMaterials={
-    rail:new THREE.LineDashedMaterial({color:0xfbbf24,dashSize:.018,gapSize:.011}),
-    maritime:new THREE.LineDashedMaterial({color:0xfbbf24,dashSize:.006,gapSize:.009}),
-    energy:new THREE.LineDashedMaterial({color:0xffb78c,dashSize:.004,gapSize:.009}),
-  };
-  for(const group of Object.values(routeGroups))scene.add(group);
-  for(const route of illustrativeRoutes){
-    for(let i=1;i<route.hubIds.length;i++){
-      const from=hubs.find(h=>h.id===route.hubIds[i-1])!,to=hubs.find(h=>h.id===route.hubIds[i])!;
-      const points=greatCirclePoints(from.coordinates,to.coordinates).map(vector);
-      const geometry=new THREE.BufferGeometry().setFromPoints(points);
-      const line=new THREE.Line(geometry,routeMaterials[route.layer]);line.computeLineDistances();routeGroups[route.layer].add(line);
-    }
-  }
-  const markerGroup=new THREE.Group();scene.add(markerGroup);
+  const assetGroup=new THREE.Group();scene.add(assetGroup);
   const pinGeometry=new THREE.SphereGeometry(.014,12,8);
-  const pinMaterial=new THREE.MeshBasicMaterial({color:0x67e8f9});
-  const selectedMaterial=new THREE.MeshBasicMaterial({color:0xf1faff});
-  const pins=hubs.map(hub=>{
-    const marker=new THREE.Mesh(pinGeometry,pinMaterial);marker.position.copy(vector(toCartesian(hub.coordinates,1.023)));marker.userData.hub=hub;
-    markerGroup.add(marker);return marker;
-  });
+  const markerMaterials=Object.fromEntries(Object.entries(evidenceColors).map(([status,color])=>[status,new THREE.MeshBasicMaterial({color})])) as Record<EvidenceStatus,THREE.MeshBasicMaterial>;
+  const lineMaterials=Object.fromEntries(Object.entries(evidenceColors).map(([status,color])=>[status,new THREE.LineDashedMaterial({color,dashSize:status==="unverified"?.006:.018,gapSize:.011})])) as Record<EvidenceStatus,THREE.LineDashedMaterial>;
+  const selectedPinMaterial=new THREE.MeshBasicMaterial({color:0xf1faff});
+  const selectedLineMaterial=new THREE.LineDashedMaterial({color:0xffffff,dashSize:.018,gapSize:.011});
+  type RenderedAsset={asset:Asset;object:THREE.Mesh<THREE.SphereGeometry,THREE.MeshBasicMaterial>|THREE.Line<THREE.BufferGeometry,THREE.LineDashedMaterial>};
+  const rendered=new Map<string,RenderedAsset>();
   const ringGeometry=new THREE.RingGeometry(.021,.027,32),ringMaterial=new THREE.MeshBasicMaterial({color:0x22d3ee,side:THREE.DoubleSide,transparent:true,opacity:.9});
-  const ring=new THREE.Mesh(ringGeometry,ringMaterial);markerGroup.add(ring);
+  const ring=new THREE.Mesh(ringGeometry,ringMaterial);ring.visible=false;scene.add(ring);
+  function removeAsset(entry:RenderedAsset){assetGroup.remove(entry.object);if(entry.object instanceof THREE.Line)entry.object.geometry.dispose();rendered.delete(entry.asset.id);}
+  function addAsset(asset:Asset){
+    let object:RenderedAsset["object"];
+    if(asset.geometry.type==="Point"){
+      const marker=new THREE.Mesh(pinGeometry,markerMaterials[asset.status]);marker.position.copy(vector(toCartesian(asset.geometry.coordinates,1.023)));object=marker;
+    }else{
+      const coordinates=asset.geometry.coordinates;
+      const points:THREE.Vector3[]=[];
+      for(let i=1;i<coordinates.length;i++){
+        // At most ~2-degree segment spacing; retain control vertices. Bounded by import limits.
+        const segments=Math.max(1,Math.ceil(distanceKm(coordinates[i-1],coordinates[i])/220));
+        const arc=greatCirclePoints(coordinates[i-1],coordinates[i],segments).map(vector);
+        points.push(...(i===1?arc:arc.slice(1)));
+      }
+      const geometry=new THREE.BufferGeometry().setFromPoints(points);const line=new THREE.Line(geometry,lineMaterials[asset.status]);line.computeLineDistances();object=line;
+    }
+    object.userData.asset=asset;rendered.set(asset.id,{asset,object});assetGroup.add(object);
+  }
   let zoom=1,baseDistance=3.2,disposed=false,frame=0,animation=0,selectedId="";
   let pointerStart:{x:number;y:number}|null=null;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+  raycaster.params.Line={threshold:.014};
   function draw(){
     frame=0;if(disposed)return;
     renderer.render(scene,camera);
     canvas.dataset.camera=camera.position.toArray().map(n=>n.toFixed(4)).join(",");
     canvas.dataset.zoom=zoom.toFixed(3);
     canvas.dataset.selected=selectedId;
+    canvas.dataset.visibleAssets=String(rendered.size);
   }
   function requestDraw(){if(!frame&&!disposed)frame=requestAnimationFrame(draw);}
   function onControlChange(){
@@ -103,23 +108,36 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
     animation=requestAnimationFrame(animate);
   }
   function choose(id:string,shouldFocus=false){
-    selectedId=id;const selected=pins.find(pin=>pin.userData.hub.id===id);
-    pins.forEach(pin=>{pin.material=pin===selected?selectedMaterial:pinMaterial;pin.scale.setScalar(pin===selected?1.25:1);});
+    selectedId=id;const selected=rendered.get(id);
+    for(const entry of rendered.values()){
+      const active=entry===selected;
+      if(entry.object instanceof THREE.Mesh){entry.object.material=active?selectedPinMaterial:markerMaterials[entry.asset.status];entry.object.scale.setScalar(active?1.25:1);}
+      else entry.object.material=active?selectedLineMaterial:lineMaterials[entry.asset.status];
+    }
+    ring.visible=!!selected&&selected.asset.geometry.type==="Point";
     if(selected){
-      ring.position.copy(selected.position).multiplyScalar(1.005);
-      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),selected.position.clone().normalize());
-      if(shouldFocus)focus(selected.position);
+      const anchor=vector(toCartesian(assetAnchor(selected.asset),1.028));
+      ring.position.copy(anchor);ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),anchor.clone().normalize());
+      if(shouldFocus)focus(anchor);
     }
     requestDraw();
   }
+  function setAssets(assets:readonly Asset[],boundaries:boolean){
+    const next=new Map(assets.map(asset=>[asset.id,asset]));
+    for(const entry of [...rendered.values()])if(next.get(entry.asset.id)!==entry.asset)removeAsset(entry);
+    for(const asset of assets)if(!rendered.has(asset.id))addAsset(asset);
+    boundary.visible=boundaries;choose(selectedId);
+  }
   function onPointerDown(event:PointerEvent){cancelFocus();pointerStart={x:event.clientX,y:event.clientY};}
   function onPointerUp(event:PointerEvent){
-    if(!pointerStart||Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>5||!markerGroup.visible){pointerStart=null;return;}
+    if(!pointerStart||Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>5){pointerStart=null;return;}
     pointerStart=null;const bounds=canvas.getBoundingClientRect();
     pointer.set((event.clientX-bounds.left)/bounds.width*2-1,-(event.clientY-bounds.top)/bounds.height*2+1);
     raycaster.setFromCamera(pointer,camera);
-    const surface=raycaster.intersectObject(earth)[0],pin=raycaster.intersectObjects(pins)[0];
-    if(pin&&(!surface||pin.distance<=surface.distance+.025)){callbacks.select(pin.object.userData.hub as Hub);}
+    const surface=raycaster.intersectObject(earth)[0];
+    const hits=raycaster.intersectObjects(assetGroup.children).filter(hit=>!surface||hit.distance<=surface.distance+.025);
+    const hit=hits.find(item=>item.object instanceof THREE.Mesh)??hits[0];
+    if(hit)callbacks.select(hit.object.userData.asset as Asset);
   }
   function onKeyDown(event:KeyboardEvent){
     const angle=.08;const direction=camera.position.clone().normalize();const spherical=new THREE.Spherical().setFromVector3(direction);
@@ -137,15 +155,15 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
   canvas.addEventListener("keydown",onKeyDown);canvas.addEventListener("webglcontextlost",onContextLost);
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
   return {
-    setLayers(layers){for(const key of ["rail","maritime","energy"] as const)routeGroups[key].visible=layers[key];markerGroup.visible=layers.ports;boundary.visible=layers.boundaries;requestDraw();},
+    setAssets,
     select:choose,
     setZoom(value){const next=clampZoom(value);if(Math.abs(next-zoom)<.001)return;zoom=next;setCamera(camera.position.clone(),baseDistance/zoom);},
     reset(){cancelFocus();zoom=1;setCamera(vector(toCartesian(GLOBE_CENTER)),baseDistance);callbacks.zoom(1);},
     dispose(){if(disposed)return;disposed=true;cancelFocus();if(frame)cancelAnimationFrame(frame);observer.disconnect();controls.removeEventListener("change",onControlChange);controls.dispose();
       canvas.removeEventListener("pointerdown",onPointerDown);canvas.removeEventListener("pointerup",onPointerUp);canvas.removeEventListener("keydown",onKeyDown);canvas.removeEventListener("webglcontextlost",onContextLost);
-      scene.traverse(object=>{if(object instanceof THREE.Line)object.geometry.dispose();});sphere.dispose();pinGeometry.dispose();ringGeometry.dispose();
-      material.dispose();boundaryMaterial.dispose();rimMaterial.dispose();ringMaterial.dispose();pinMaterial.dispose();selectedMaterial.dispose();
-      for(const item of Object.values(routeMaterials))item.dispose();textures.base.dispose();textures.boundary.dispose();renderer.dispose();scene.clear();
+      for(const entry of [...rendered.values()])removeAsset(entry);sphere.dispose();pinGeometry.dispose();ringGeometry.dispose();
+      material.dispose();boundaryMaterial.dispose();rimMaterial.dispose();ringMaterial.dispose();selectedPinMaterial.dispose();selectedLineMaterial.dispose();
+      for(const item of [...Object.values(markerMaterials),...Object.values(lineMaterials)])item.dispose();textures.base.dispose();textures.boundary.dispose();renderer.dispose();scene.clear();
     },
   };
 }
