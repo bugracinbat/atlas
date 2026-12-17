@@ -15,7 +15,7 @@ ATLAS uses a map-first command-center layout, not a card-grid dashboard. Deep bl
 | mint | #2DD4BF | Model throughput and active status |
 | danger | #FB7185 | Reserved for errors and disruptions |
 
-All hypothetical connections currently use dashed amber lines; no route is presented as confirmed existing infrastructure. A cyan point marks a geographic reference hub, not an asset's operating status.
+Hypothetical connections use dashed amber lines; unverified imported assets use violet. The evidence chip and source/declared lifecycle fields distinguish a user claim from independently verified data. No route is presented as confirmed existing infrastructure. A cyan point marks a geographic reference hub, not an asset's operating status.
 
 ## Primitives
 - **IconButton:** accessible name and title; disabled and focus-visible states.

@@ -8,7 +8,7 @@
 - Hub coordinates in the domain module are approximate reference city locations for the illustrative scenario. They have not been independently validated as asset coordinates.
 
 ## Scenario data status
-Every connection is a hypothetical link between reference hubs. A city-to-city great-circle line on the sphere is not a real rail alignment, pipeline route or navigational course. There is no evidence that the depicted routes exist, have permits or are economically viable. Geographic infrastructure records should later carry explicit provenance, geometry precision, source date, and status.
+Every built-in connection is a hypothetical link between reference hubs. Local imported GeoJSON can declare existing or proposed assets, but such declarations are unverified, regardless of supplied source. A city-to-city great-circle line on the sphere is not a real rail alignment, pipeline route or navigational course. There is no evidence that the depicted routes exist, have permits or are economically viable. The current catalog records declared source, URL and lifecycle status; later verified datasets need explicit provenance, geometry precision, observation dates and evidence verification.
 
 ## Model: throughput preview v0
 Inputs: annual capacity C in million metric tonnes per year (Mt/yr); utilization U in percent.
@@ -27,3 +27,6 @@ Capital and operating costs, tariff schedules, customs, real network flow, trans
 
 ## Requirements for future models
 Document equations, units, source links, data timestamps, assumptions, version, validity bounds, sensitivities and known exclusions. Keep model estimates distinct from observed values. Future data ingestion must respect each provider's redistribution terms. Model uncertainty and verification must not be replaced with confident prose or fabricated numbers.
+
+## Imported geometry measurements
+ATLAS sums great-circle distances between supplied LineString vertices using a mean Earth radius of 6,371.0088 km. This is an approximate spherical surface length and does not measure terrain, surveyed alignment or travel distance. GeoJSON coordinate positions use longitude and latitude in WGS84; this application renders arcs instead of treating a GeoJSON line as a navigational route. See [asset contract](infrastructure-assets.md).
