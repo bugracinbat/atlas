@@ -4,15 +4,15 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 6 — v0.6.0: documented rail, ferry and port references; mode and lifecycle filters; sourced energy corridors, country intelligence and transparent hypothetical scenarios. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 7 — v0.7.0: interactive hypothetical corridor authoring, validated geographic waypoints, optional scenario assumptions, and source-documented energy and transport exploration. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
-![ATLAS desktop workspace showing documented transportation network and feature inspector](docs/screenshots/desktop.webp)
+![ATLAS desktop workspace showing hypothetical corridor draft and geographic waypoints](docs/screenshots/desktop.webp)
 
-[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the Phase 6 production build with documented transport enabled and the Baku–Tbilisi–Kars railway selected.
+[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the Phase 7 production build with a sample hypothetical corridor draft.
 
-## Explore the foundation
+## Explore the workspace
 
 - Rotate the 3D globe with mouse drag, touch or arrow keys; zoom via wheel, pinch or labeled controls. Select a hub to focus the camera.
 - Switch to the 2D regional Mercator map. If WebGL is unavailable or context is lost, a 2D orthographic globe remains usable.
@@ -20,6 +20,7 @@ ATLAS is an open-development global infrastructure and economic scenario explore
 - Search the infrastructure asset catalog, inspect reference hubs and select hypothetical or imported features.
 - Import a bounded GeoJSON FeatureCollection of points and lines, inspect declared provenance and approximate surface length, and filter by layer/evidence status.
 - Download the fictional example dataset from the catalog to try an import. Local imports are temporary, atomic and never treated as independently verified.
+- Create, preview, edit and delete local hypothetical corridors using geographic map picking, reference cities or manual coordinate input; add optional typed assumptions.
 - Explore seven source-documented transport references with mode and lifecycle filtering, regional geometry and dated source inspection.
 - Explore seven source-documented energy features, with commodity and lifecycle filters, schematic routes, dated capacity and explicit provenance.
 - Explore country profiles with dated World Bank indicators across nine corridor-region countries; compare countries and visualize four thematic overlays. Switch map picking between countries and assets. Missing observations remain explicit.
@@ -57,6 +58,8 @@ flowchart LR
   W --> M[WebGL globe / Canvas fallback]
   W --> S[Pure scenario domain]
   W --> C[Validated asset catalog]
+  W --> H[Hypothetical corridor editor]
+  H --> C
   W --> T[Transportation explorer]
   T --> C
   W --> E[Energy network explorer]
@@ -90,6 +93,8 @@ No backend, authentication, spatial database, live infrastructure feed, measured
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Corridor editor](docs/corridor-builder.md) | Authoring, constraints, assumptions, source boundaries and tests |
+| [ADR 0008](docs/adr/0008-corridor-authoring.md) | Draft/commit state and renderer picking contract |
 | [Transportation network specification](docs/transportation-networks.md) | Rail, ferry and port evidence, filters, capacity semantics and sources |
 | [ADR 0007](docs/adr/0007-transport-evidence.md) | Curated transport trust boundaries |
 | [Energy network specification](docs/energy-networks.md) | Dated public-source records, filtering, capacity and schematic geometry |

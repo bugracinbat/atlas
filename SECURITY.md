@@ -9,3 +9,5 @@ Curated energy source URLs are fixed attribution links. GeoJSON imports cannot c
 
 
 Transportation sources are fixed public attribution links. Imports cannot forge trusted transport metadata. Geometry is broad and schematic; no schedules, operational telemetry, or facility-level precision are provided.
+
+Corridor authoring is local session state with bounded inputs and geometry, no network requests, and no persistence. User text is rendered as text; only validated hypothetical records enter the catalog. No user-created data can acquire curated evidence status.
