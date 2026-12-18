@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0 — Network analytics
+- Exact-vertex weighted multigraph, connected components, reachability, cycle rank, structural bridge count and degree centrality.
+- Dijkstra schematic paths, non-pickable shared renderer highlight and reversible hypothetical corridor omission.
+- Graph scope/evidence controls compose with temporal and map filters; updated ADR 0012, methodology, screenshots and regression tests.
+
 ## 0.10.0 — Temporal intelligence
 - Annual catalog, dated evidence and hypothetical future views with shared map visibility, timeline playback and explicit stage labels.
 - Frozen curated source observations and validated fictional planning, construction and operation milestones for bundled and custom corridors.

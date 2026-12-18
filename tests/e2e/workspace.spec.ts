@@ -517,3 +517,52 @@ test("timeline playback and user-authored corridor schedules remain hypothetical
   await expect(row).toContainText("Time filtered");
   await expect(page.getByLabel("Selected asset details").getByText("Hypothetical",{exact:true})).toBeVisible();
 });
+
+test("network path and hypothetical omission synchronize with map projections and timeline",async({page})=>{
+  await page.goto("/");
+  const panel=page.getByRole("region",{name:"Network analytics"});
+  const globe=page.getByRole("img",{name:/Interactive 3D globe/});
+  await expect(panel.getByLabel("Path result")).toContainText("7 schematic segments");
+  await expect(globe).toHaveAttribute("data-visible-assets","13");
+  await panel.getByRole("button",{name:"Highlight path on map"}).click();
+  await expect(globe).toHaveAttribute("data-path-segments","7");
+  await expect(globe).toHaveAttribute("data-visible-assets","13");
+  await page.getByRole("button",{name:"Region",exact:true}).click();
+  const map=page.getByRole("img",{name:/Cartographic preview/});
+  await expect(map).toHaveAttribute("data-path-segments","7");
+  await panel.getByLabel("Omit hypothetical corridor").selectOption("atlas-route-2");
+  await expect(panel.getByLabel("Path result")).toContainText("No connected path");
+  await expect(panel.getByText("Baseline path becomes disconnected in the experiment.",{exact:false})).toBeVisible();
+  await expect(map).toHaveAttribute("data-path-segments","0");
+  await expect(map).toHaveAttribute("data-visible-assets","13");
+  await panel.getByLabel("Omit hypothetical corridor").selectOption("");
+  await expect(map).toHaveAttribute("data-path-segments","7");
+  const timeline=page.getByRole("region",{name:"Temporal intelligence"});
+  await timeline.getByRole("button",{name:"Dated evidence",exact:true}).click();
+  await expect(panel.getByLabel("Path result")).toContainText("Enable eligible line layers");
+  await expect(map).toHaveAttribute("data-path-segments","0");
+  await timeline.getByRole("button",{name:"All assets",exact:true}).click();
+  await expect(map).toHaveAttribute("data-path-segments","7");
+  await panel.getByRole("button",{name:"Hide path on map"}).click();
+  await expect(map).toHaveAttribute("data-path-segments","0");
+});
+
+test("network graph scope, degree table and evidence restrictions update without changing source claims",async({page})=>{
+  await page.goto("/");
+  const panel=page.getByRole("region",{name:"Network analytics"});
+  await panel.getByText("Vertex degree and centrality").click();
+  const degree=panel.getByRole("row",{name:/Baku 3/});
+  await expect(degree).toContainText("37.5%");
+  await panel.getByLabel("Network scope").selectOption("energy");
+  await expect(panel.getByLabel("Path result")).toContainText("Enable eligible line layers");
+  await page.getByRole("switch",{name:"Energy",exact:true}).click();
+  await expect(panel.getByLabel("Path result")).toContainText("schematic segments");
+  await panel.getByLabel("Graph evidence").selectOption("mixed");
+  const omit=panel.getByLabel("Omit hypothetical corridor");
+  await expect(omit.locator("option")).toHaveCount(2);
+  await expect(omit.locator("option[value='energy-scp']")).toHaveCount(0);
+  await panel.getByLabel("Network scope").selectOption("transport");
+  await expect(panel.getByLabel("Path origin")).toContainText("Istanbul");
+  await page.getByRole("switch",{name:"Rail",exact:true}).click();
+  await expect(panel.getByLabel("Path result")).not.toContainText("7 schematic segments");
+});

@@ -55,3 +55,7 @@ The comparison panel uses detached snapshot cards, distinguishable line colors/d
 ## Temporal controls
 
 The timeline groups explicit modes, bounded year slider, stepped navigation and opt-in playback near the map. An expandable record table distinguishes time-filtered versus layer-hidden assets; fictional stages use amber labels without changing the hypothetical dashed map encoding. Schedules use labeled year inputs, explicit save and validation. No automatic playback or motion is required.
+
+## Network analytics
+
+The workbench uses compact graph metrics, labeled scope/evidence and endpoint selectors, an expandable accessible degree table and a baseline/experiment comparison. Cyan dashed path highlighting traces only selected segments; it is non-pickable and independent of provenance colors. The map label identifies the analytical overlay, and the result is also available as a text sequence.
