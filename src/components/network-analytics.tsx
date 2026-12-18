@@ -14,7 +14,7 @@ export function NetworkAnalytics({analysisMode,graph,summary,scenario,scope,evid
   const degrees=summary.degrees.slice(page*pageSize,(page+1)*pageSize);
   const candidates=useMemo(()=>[...new Map(graph.edges.filter(e=>e.status==="hypothetical").map(e=>[e.assetId,e.assetName])).entries()],[graph]);
   const metrics=[["Graph nodes",summary.nodes],["Segments",summary.edges],["Connected groups",summary.components],["Largest group",summary.largestComponent],["Structural bridges",summary.bridges],["Independent cycles",summary.cycleRank]] as const;
-  return <section className="panel network-panel" aria-label="Network analytics" data-analysis-mode={analysisMode} aria-busy={analysisMode==="pending"}>
+  return <section className="panel network-panel" id="network-analytics" aria-label="Network analytics" data-analysis-mode={analysisMode} aria-busy={analysisMode==="pending"}>
     <SectionHeading icon={<Network size={18}/>} action={<span className="catalog-count">{NETWORK_VERSION}</span>}>Network analytics</SectionHeading>
     <div className="network-content">
       <p className="network-note">Analyze visible schematic geometry, not real routing or physical capacity. Only exact shared vertices connect; crossing lines and nearby endpoints do not.</p>

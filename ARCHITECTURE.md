@@ -3,10 +3,12 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 12 boundaries
+## Module boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
+| `src/domain/demo.ts` | Validated, deterministic fictional flagship snapshot | Existing domain validators |
+| `src/components/flagship-demo.tsx` | Explicit load confirmation and guided navigation | React, workspace |
 | `app/` | Server-rendered application entry point and metadata | Next.js |
 | `src/components/atlas-workspace.tsx` | Accessible interactive orchestration | React, domain, UI, map |
 | `src/components/ui.tsx` | Reusable section heading, status badge, labeled toggle/range/icon button | React |
@@ -116,3 +118,7 @@ Phase 13 isolates larger graph computation from the interaction thread and does 
 ## Deployment and security boundary
 
 Phase 14 separates public in-memory demo from local-only SQLite persistence. Runtime configuration forbids public database access, local browser requests require loopback host and port, and bounded abuse controls precede parsing or writes. Liveness is independent of data readiness; redacted logs correlate operation outcomes. See [deployment](docs/deployment.md) and [ADR 0015](docs/adr/0015-deployment-boundaries.md).
+
+## v1.0 demonstration boundary
+
+The flagship fixture enters through the same validated snapshot restoration boundary as a saved workspace, without writing to persistence. Loading it detaches the active saved revision; the user must explicitly save a new workspace. The fixture is synthetic, and no future-year selection changes observed source facts. See [guided demo](docs/flagship-demo.md).

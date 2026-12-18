@@ -41,3 +41,9 @@ Phase 12 implements optional local SQLite persistence, a versioned workspace con
 Phase 13 introduces adaptive worker analysis, bounded vertex table rendering, renderer and storage recovery, reproducible CPU benchmarks and enforced initial bundle budget. Phase 14 will focus on production readiness.
 
 Phase 14 establishes explicit public demo/local storage modes, enforced policy and request controls, readiness/liveness, operations documentation and dependency advisory gate. Public authenticated persistence remains out of scope. Phase 15 will focus on the flagship demo, documentation and release.
+
+Phase 15 completes the planned v1.0 scope with a guided synthetic workspace, production screenshots, a technical case study, reproducible demo metrics, documentation navigation, and a manually gated release workflow. Source readiness and public release publication are separate milestones.
+
+## Beyond v1.0
+
+Potential follow-ups (not committed scope): authenticated multi-user persistence; expanded source coverage and reproducible ingestion; richer uncertainty analysis; spatial search with PostGIS; hosted demonstration and operational telemetry.
