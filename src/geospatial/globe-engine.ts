@@ -3,10 +3,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { assetAnchor, distanceKm, mapStyles, assetStyleKey, type Asset, type MapStyleKey } from "@/src/domain/assets";
 import { clampZoom, fitDistance, GLOBE_CENTER, greatCirclePoints, toCartesian, ZOOM_LIMITS } from "./sphere";
 import { countryAt,countryCenter } from "./countries";
+import type { Coordinates } from "@/src/domain/scenario";
 import type { CountryOverlay } from "@/src/domain/countries";
 import { createTextures } from "./texture";
 
-type Callbacks={ select:(asset:Asset)=>void; country:(id:string)=>void; zoom:(value:number)=>void; unavailable:()=>void };
+type Callbacks={ waypoint:(point:Coordinates)=>boolean; select:(asset:Asset)=>void; country:(id:string)=>void; zoom:(value:number)=>void; unavailable:()=>void };
 export type GlobeEngine={ setAssets:(assets:readonly Asset[],boundaries:boolean)=>void; select:(id:string,focus?:boolean)=>void; setCountry:(id:string|null,overlay:CountryOverlay,focus?:boolean)=>void; setZoom:(zoom:number)=>void; reset:()=>void; dispose:()=>void };
 const vector=(point:ReturnType<typeof toCartesian>)=>new THREE.Vector3(...point);
 
@@ -140,15 +141,21 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
     if(id&&shouldFocus){const center=countryCenter(id);if(center)focus(vector(toCartesian(center)));}
     requestDraw();
   }
-  function onPointerDown(event:PointerEvent){cancelFocus();pointerStart={x:event.clientX,y:event.clientY};}
+  function onPointerDown(event:PointerEvent){cancelFocus();pointerStart=event.isPrimary&&event.button===0?{x:event.clientX,y:event.clientY}:null;}
+  function onPointerCancel(){pointerStart=null;}
   function onPointerUp(event:PointerEvent){
-    if(!pointerStart||Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>5){pointerStart=null;return;}
+    if(!event.isPrimary||!pointerStart||Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>5){pointerStart=null;return;}
     pointerStart=null;const bounds=canvas.getBoundingClientRect();
     pointer.set((event.clientX-bounds.left)/bounds.width*2-1,-(event.clientY-bounds.top)/bounds.height*2+1);
     raycaster.setFromCamera(pointer,camera);
     const surface=raycaster.intersectObject(earth)[0];
-    if(countryId){if(surface){const p=surface.point.clone().normalize();const lon=Math.atan2(-p.z,p.x)*180/Math.PI,lat=Math.asin(Math.max(-1,Math.min(1,p.y)))*180/Math.PI;const id=countryAt([lon,lat]);if(id)callbacks.country(id);}return;}
-    const hits=raycaster.intersectObjects(assetGroup.children).filter(hit=>!surface||hit.distance<=surface.distance+.025);
+    if(surface){
+      const p=surface.point.clone().normalize();
+      const point:Coordinates=[Math.atan2(-p.z,p.x)*180/Math.PI,Math.asin(Math.max(-1,Math.min(1,p.y)))*180/Math.PI];
+      if(callbacks.waypoint(point))return;
+      if(countryId){const id=countryAt(point);if(id)callbacks.country(id);return;}
+    }else if(countryId)return;
+    const hits=raycaster.intersectObjects(assetGroup.children).filter(hit=>!(hit.object.userData.asset as Asset).id.startsWith("draft-")&&(!surface||hit.distance<=surface.distance+.025));
     const hit=hits.find(item=>item.object instanceof THREE.Mesh)??hits[0];
     if(hit)callbacks.select(hit.object.userData.asset as Asset);
   }
@@ -164,7 +171,7 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
   function onContextLost(event:Event){event.preventDefault();callbacks.unavailable();}
   camera.position.copy(vector(toCartesian(GLOBE_CENTER,baseDistance)));
   controls.addEventListener("change",onControlChange);
-  canvas.addEventListener("pointerdown",onPointerDown);canvas.addEventListener("pointerup",onPointerUp);
+  canvas.addEventListener("pointerdown",onPointerDown);canvas.addEventListener("pointerup",onPointerUp);canvas.addEventListener("pointercancel",onPointerCancel);
   canvas.addEventListener("keydown",onKeyDown);canvas.addEventListener("webglcontextlost",onContextLost);
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
   return {
@@ -174,7 +181,7 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
     setZoom(value){const next=clampZoom(value);if(Math.abs(next-zoom)<.001)return;zoom=next;setCamera(camera.position.clone(),baseDistance/zoom);},
     reset(){cancelFocus();zoom=1;setCamera(vector(toCartesian(GLOBE_CENTER)),baseDistance);callbacks.zoom(1);},
     dispose(){if(disposed)return;disposed=true;cancelFocus();if(frame)cancelAnimationFrame(frame);observer.disconnect();controls.removeEventListener("change",onControlChange);controls.dispose();
-      canvas.removeEventListener("pointerdown",onPointerDown);canvas.removeEventListener("pointerup",onPointerUp);canvas.removeEventListener("keydown",onKeyDown);canvas.removeEventListener("webglcontextlost",onContextLost);
+      canvas.removeEventListener("pointerdown",onPointerDown);canvas.removeEventListener("pointerup",onPointerUp);canvas.removeEventListener("pointercancel",onPointerCancel);canvas.removeEventListener("keydown",onKeyDown);canvas.removeEventListener("webglcontextlost",onContextLost);
       for(const entry of [...rendered.values()])removeAsset(entry);sphere.dispose();pinGeometry.dispose();ringGeometry.dispose();
       material.dispose();boundaryMaterial.dispose();rimMaterial.dispose();ringMaterial.dispose();selectedPinMaterial.dispose();selectedLineMaterial.dispose();selectedSolidMaterial.dispose();
       for(const item of [...Object.values(markerMaterials),...Object.values(lineMaterials)])item.dispose();textures.base.dispose();textures.boundary.dispose();textures.thematic.dispose();thematicMaterial.dispose();renderer.dispose();scene.clear();

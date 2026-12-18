@@ -61,7 +61,7 @@ export function AssetCatalog({assets,visible,selected,filter,onFilter,onSelect,o
           <div><dt>Source</dt><dd>{selected.source.label}</dd></div>
           {selected.source.url&&selected.source.kind!=="curated"&&<div><dt>Declared source URL</dt><dd className="source-url">{selected.source.url}</dd></div>}
         </dl>{selected.energy&&<div className="energy-summary"><p>{energyStatusLabels[energyStatus(selected)]} · {capacityLabel(selected.energy.capacity)}</p><a className="secondary-button" href="#energy-network">View energy source and capacity details</a></div>} {selected.transport&&<div className="energy-summary"><p>{transportLifecycleLabels[selected.transport.reportedLifecycle]} · {transportCapacityLabel(selected.transport.capacity)}</p><a className="secondary-button" href="#transport-network">View transportation source details</a></div>} {selected.geometry.type==="LineString"&&!selected.energy&&!selected.transport&&<p className="asset-notice">Spherical length of supplied vertices, not surveyed infrastructure length or travel distance.</p>}
-          {selected.status==="unverified"&&<p className="asset-notice unverified-note">Imported lifecycle and source are user assertions, not independently verified.</p>}
+          {selected.source.kind==="scenario"&&<a className="secondary-button" href="#corridor-builder">Manage hypothetical corridor</a>}{selected.status==="unverified"&&<p className="asset-notice unverified-note">Imported lifecycle and source are user assertions, not independently verified.</p>}
         </>:<p className="catalog-empty">Choose a feature to inspect its source and geometry.</p>}
       </div>
     </div>

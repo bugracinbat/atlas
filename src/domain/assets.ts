@@ -13,7 +13,7 @@ export type AssetGeometry = {type:"Point";coordinates:Coordinates}|{type:"LineSt
 export type Asset = {
   id:string;name:string;category:AssetCategory;geometry:AssetGeometry;status:EvidenceStatus;
   declaredStatus:DeclaredStatus|null;country:string|null;
-  source:{kind:"built-in"|"import"|"curated";label:string;url:string|null};
+  source:{kind:"built-in"|"import"|"curated"|"scenario";label:string;url:string|null};
   energy?:EnergyFacts;
   transport?:TransportFacts;
 };

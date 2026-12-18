@@ -57,3 +57,5 @@ Search matches names, country, category, evidence label and source text. Layer s
 
 
 Phase 6 extends curated assets with optional transportation metadata. See [transportation networks](transportation-networks.md); imports cannot populate this trusted contract.
+
+Saved corridor records adapt to the shared asset model with hypothetical status and session-only scenario provenance. Draft preview assets are renderer-only; imported features cannot acquire scenario identity.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — Hypothetical corridor editor
+- Create, preview, edit, reorder and delete bounded WGS84 corridors using map clicks, reference cities and keyboard-accessible coordinate inputs.
+- Explicit draft/commit state, separate hypothetical provenance, independent preview markers and lines, and shared renderer picking.
+- Optional capacity and utilization assumptions with original units, notes and validation; no automatic simulation integration.
+- Corridor specification, ADR 0008, production screenshots and expanded unit and browser regression tests.
+
 ## 0.6.0 — Transportation networks
 - Seven curated rail, ferry and port references with dated lifecycle evidence, including a railway reported under construction.
 - Independent transport overlay, mode and lifecycle selectors, map-synchronized selection and explicit hidden state.

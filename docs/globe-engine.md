@@ -54,3 +54,5 @@ The shared asset-style registry distinguishes sourced operational schematics (gr
 
 
 Both renderers receive the same filtered transport list. Regional port references and corridor lines are schematic and do not support navigation or surveyed distance estimates.
+
+Waypoint picking takes priority over asset selection only in explicit authoring mode. 3D raycasts Earth; 2D inverts the projection and rejects off-globe points. Temporary draft markers and lines use separate IDs and cannot be selected from the asset catalog.

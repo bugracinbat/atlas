@@ -40,3 +40,7 @@ The curated snapshot contains dated public-source capacity and lifecycle observa
 ## Transportation snapshot
 
 Rail, ferry and regional port metadata is curated from dated public operator, government and World Bank sources. Published capacity is not freight throughput; no schedules or surveyed locations are supplied. See [transportation networks](transportation-networks.md).
+
+## User-created corridors
+
+Waypoint geometry is a user-authored schematic. Great-circle segment length is not surveyed or navigable length. Optional capacity/utilization values are user assumptions, not observed data. See [corridor editor](corridor-builder.md).

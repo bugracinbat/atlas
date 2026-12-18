@@ -1,8 +1,10 @@
 "use client";
-import { useMemo,useState } from "react";
+import { useMemo,useRef,useState } from "react";
 import dynamic from "next/dynamic";
 import { clampZoom, ZOOM_LIMITS } from "@/src/geospatial/sphere";
 import { Anchor, ArrowDownRight, ArrowUpRight, ChartNoAxesColumnIncreasing, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Compass, Crosshair, Earth, FlaskConical, Globe2, Layers, Map, MapPin, Minus, Plus, Search, Settings2, Ship, TrainFront, Zap } from "lucide-react";
+import { CorridorBuilder } from "./corridor-builder";
+import { corridorAsset,corridorLimits,corridorPreview,emptyCorridor,toDraft,validateCorridor,waypointDraft,type Corridor,type CorridorDraft } from "@/src/domain/corridors";
 import { CountryIntelligence } from "./country-intelligence";
 import { countryProvider, countrySources, type CountryOverlay } from "@/src/domain/countries";
 import { countryName } from "@/src/geospatial/countries";
@@ -14,7 +16,7 @@ import { AssetCatalog } from "./asset-catalog";
 import { builtInAssets, categoryLabels, evidenceLabels, filterAssets, visibleAssets, type Asset, type StatusFilter } from "@/src/domain/assets";
 import { MapPreview } from "./map-preview";
 import { IconButton, RangeField, SectionHeading, StatusBadge, Toggle } from "./ui";
-import { calculateThroughput, defaultLayers, layers, scenarioBounds, type LayerSettings, type ScenarioInput } from "@/src/domain/scenario";
+import { calculateThroughput, defaultLayers, layers, scenarioBounds, type Coordinates, type LayerSettings, type ScenarioInput } from "@/src/domain/scenario";
 
 const GlobeViewport = dynamic(() => import("./globe-viewport"), { ssr: false, loading: () => <div className="globe-loading" role="status">Loading globe…</div> });
 const layerIcons = { energy: Zap, rail: TrainFront, maritime: Ship, ports: Anchor, boundaries: Map };
@@ -26,7 +28,7 @@ export function AtlasWorkspace() {
   const [countryId,setCountryId]=useState("792");
   const [countryMode,setCountryMode]=useState(false);
   const [overlay,setOverlay]=useState<CountryOverlay>("none");
-  const pickCountry=(id:string)=>{setCountryId(id);setCountryMode(true);};
+  const pickCountry=(id:string)=>{setCountryId(id);setCountryMode(true);setPicking(false);};
   const [imported,setImported]=useState<Asset[]>([]);
   const [statusFilter,setStatusFilter]=useState<StatusFilter>("all");
   const [commodity,setCommodity]=useState<CommodityFilter>("all");
@@ -34,8 +36,16 @@ export function AtlasWorkspace() {
   const [transportEnabled,setTransportEnabled]=useState(false);
   const [transportMode,setTransportMode]=useState<TransportModeFilter>("all");
   const [transportLifecycle,setTransportLifecycle]=useState<TransportLifecycleFilter>("all");
-  const assets=useMemo(()=>[...builtInAssets,...energyAssets,...transportAssets,...imported],[imported]);
+  const [corridors,setCorridors]=useState<Corridor[]>([]);
+  const [draft,setDraft]=useState<CorridorDraft|null>(null);
+  const [editingId,setEditingId]=useState<string|null>(null);
+  const [picking,setPicking]=useState(false);
+  const nextCorridor=useRef(1);
+  const assets=useMemo(()=>[...builtInAssets,...energyAssets,...transportAssets,...imported,...corridors.map(corridorAsset)],[imported,corridors]);
   const visible=useMemo(()=>visibleAssets(assets,layerSettings,statusFilter).filter(asset=>matchesEnergy(asset,commodity,energyLifecycle)&&matchesTransport(asset,transportEnabled,transportMode,transportLifecycle)),[assets,layerSettings,statusFilter,commodity,energyLifecycle,transportEnabled,transportMode,transportLifecycle]);
+  const preview=useMemo(()=>corridorPreview(draft),[draft]);
+  const mapAssets=useMemo(()=>[...visible,...preview],[visible,preview]);
+  const visibleIds=useMemo(()=>new Set(visible.map(asset=>asset.id)),[visible]);
   const selected=assets.find(asset=>asset.id===selectedId)??builtInAssets[4];
   const [zoom,setZoom]=useState(1);
   const [view,setView]=useState<"region"|"globe">("globe");
@@ -52,7 +62,18 @@ export function AtlasWorkspace() {
   const pending=input.capacity!==result.capacity||input.utilization!==result.utilization;
   const throughput=calculateThroughput(result);
   const matches=filterAssets(assets,search);
-  const pickAsset=(asset:Asset)=>{setSelectedId(asset.id);setCountryMode(false);setSearch("");};
+  const pickAsset=(asset:Asset)=>{if(asset.id.startsWith("draft-"))return;setPicking(false);setSelectedId(asset.id);setCountryMode(false);setSearch("");};
+  const addWaypoint=(point:Coordinates)=>setDraft(current=>current&&current.waypoints.length<corridorLimits.waypoints?{...current,waypoints:[...current.waypoints,waypointDraft(point)]}:current);
+  const cancelDraft=()=>{setDraft(null);setEditingId(null);setPicking(false);};
+  const selectCorridor=(id:string)=>{const asset=assets.find(item=>item.id===id);if(asset)pickAsset(asset);};
+  const saveCorridor=(value:CorridorDraft)=>{
+    if(!editingId&&corridors.length>=corridorLimits.corridors)throw new Error("The session corridor limit has been reached.");
+    const c=validateCorridor(value,editingId??`scenario-corridor-${nextCorridor.current}`);
+    if(!editingId)nextCorridor.current++;
+    setCorridors(current=>editingId?current.map(item=>item.id===editingId?c:item):[...current,c]);
+    pickAsset(corridorAsset(c));setStatusFilter("all");setCommodity("all");setEnergyLifecycle("all");setLayerSettings(current=>({...current,[c.category]:true}));cancelDraft();
+  };
+  const setMapPicking=(value:boolean)=>{setPicking(value);if(value){setCountryMode(false);document.getElementById("atlas-map")?.scrollIntoView({block:"start"});}};
   const pickEnergy=(asset:Asset)=>{pickAsset(asset);setLayerSettings(current=>({...current,energy:true}));};
   const pickTransport=(asset:Asset)=>{pickAsset(asset);setTransportEnabled(true);setLayerSettings(current=>({...current,[asset.category]:true}));};
   const importAssets=(items:Asset[])=>{setImported(items);setCountryMode(false);setSelectedId(items[0].id);setStatusFilter("all");setCommodity("all");setEnergyLifecycle("all");setLayerSettings(current=>({...current,...Object.fromEntries(items.map(asset=>[asset.category,true]))}));};
@@ -64,31 +85,32 @@ export function AtlasWorkspace() {
       <div className="topbar-center"><span className="nav-current"><Map size={17}/> Explore</span><div className="scenario-name"><span>Scenario</span><strong>Trans-Caspian corridor</strong></div></div>
       <div className="topbar-end"><StatusBadge><FlaskConical size={14}/> Hypothetical scenario</StatusBadge><IconButton label="About this preview" onClick={()=>setHelpOpen(v=>!v)} aria-expanded={helpOpen}><CircleHelp size={19}/></IconButton></div>
     </header>
-    {helpOpen&&<aside className="help-panel" aria-label="About this preview"><strong>Phase 6 · Transportation networks</strong><p>The globe uses Natural Earth cartography on a shaded WebGL sphere. The regional map works without WebGL. Imported GeoJSON remains local and unverified unless explicitly hypothetical. Country indicators use a dated World Bank snapshot independent of the scenario year. Source-documented energy corridors have schematic geometry and dated capacity metadata; they are not live flows. The transportation explorer documents rail, ferry and port references; reported project status is not an operating route or a service schedule. Links and model inputs are not forecasts; terrain elevation and satellite imagery are not included.</p><button className="text-button" onClick={()=>setHelpOpen(false)}>Close information</button></aside>}
+    {helpOpen&&<aside className="help-panel" aria-label="About this preview"><strong>Phase 7 · Corridor editor</strong><p>The globe uses Natural Earth cartography on a shaded WebGL sphere. The regional map works without WebGL. Imported GeoJSON remains local and unverified unless explicitly hypothetical. Country indicators use a dated World Bank snapshot independent of the scenario year. Source-documented energy corridors have schematic geometry and dated capacity metadata; they are not live flows. The transportation explorer documents rail, ferry and port references; reported project status is not an operating route or a service schedule. Create session-only hypothetical corridors with validated waypoints and optional assumptions. Links and model inputs are not forecasts; terrain elevation and satellite imagery are not included.</p><button className="text-button" onClick={()=>setHelpOpen(false)}>Close information</button></aside>}
     <main id="main-workspace" className="workspace">
-      <div className="workspace-title"><div><div className="eyebrow"><span className="live-dot"/> SCENARIO WORKSPACE</div><h1>Trans-Caspian corridor</h1><p>Explore the network. Model a different future.</p></div><span className="preview-label">Transportation · v0.6</span></div>
+      <div className="workspace-title"><div><div className="eyebrow"><span className="live-dot"/> SCENARIO WORKSPACE</div><h1>Trans-Caspian corridor</h1><p>Explore the network. Model a different future.</p></div><span className="preview-label">Corridor editor · v0.7</span></div>
       <div className={`workspace-grid ${!layersOpen?"no-layers":""} ${!scenarioOpen?"no-scenario":""}`}>
         <aside className="panel layers-panel" aria-label="Map layers">
           <SectionHeading icon={<Layers size={18}/>} action={<IconButton label={layersOpen?"Collapse layers":"Expand layers"} onClick={()=>setLayersOpen(v=>!v)} aria-expanded={layersOpen}>{layersOpen?<ChevronLeft size={19}/>:<ChevronRight size={19}/>}</IconButton>}>Layers</SectionHeading>
           {layersOpen&&<div className="panel-content">
             <label className="search-field"><Search size={17}/><input aria-label="Search assets" placeholder="Search infrastructure assets" value={search} onChange={e=>setSearch(e.target.value)}/></label>
             {search.trim()&&<div className="search-results" aria-label="Matching assets">{matches.length?matches.map(h=><button key={h.id} onClick={()=>pickAsset(h)}><MapPin size={14}/><span>{h.name}<small>{h.country??categoryLabels[h.category]}</small></span></button>):<p>No matching assets.</p>}</div>}
-            <div className="section-kicker">MAP SELECTION</div><div className="segmented country-mode" aria-label="Map selection"><button type="button" aria-pressed={!countryMode} onClick={()=>setCountryMode(false)}>Assets</button><button type="button" aria-pressed={countryMode} onClick={()=>setCountryMode(true)}>Countries</button></div>
+            <div className="section-kicker">MAP SELECTION</div><div className="segmented country-mode" aria-label="Map selection"><button type="button" aria-pressed={!countryMode} onClick={()=>setCountryMode(false)}>Assets</button><button type="button" aria-pressed={countryMode} onClick={()=>{setCountryMode(true);setPicking(false);}}>Countries</button></div>
             <div className="section-kicker">NETWORK LAYERS</div>
             <div className="layer-list">{layers.map(layer=>{const Icon=layerIcons[layer.id];return <Toggle key={layer.id} label={layer.label} description={layer.description} icon={<Icon size={19} strokeWidth={1.7}/>} checked={layerSettings[layer.id]} onChange={value=>setLayerSettings(v=>({...v,[layer.id]:value}))}/>;})}</div>
             <div className="legend"><h3>Map legend</h3><div><span className="legend-line documented-line"/>Reported operational (schematic)</div><div><span className="legend-line documented-proposal"/>Reported project (schematic)</div><div><span className="legend-line proposed"/>Hypothetical connection</div><div><span className="legend-line unverified-line"/>Unverified imported asset</div><div><span className="legend-line border-line"/>Country boundary</div><div><span className="legend-dot"/>Reference hub</div></div>
             <div className="layer-foot"><Earth size={16}/><span>Natural Earth · 1:50m / 110m<br/><small>Generalized boundaries</small></span></div>
           </div>}
         </aside>
-        <section className={`map-panel panel ${view==="globe"&&!globeUnavailable?"globe-panel":""}`} aria-label="Interactive map preview">
+        <section id="atlas-map" className={`map-panel panel ${view==="globe"&&!globeUnavailable?"globe-panel":""}`} aria-label="Interactive map preview">
           <div className="map-top"><div className="map-caption"><span className="live-dot"/><span>{view==="region"?"Regional projection":globeUnavailable?"2D globe fallback":globeReady?"3D globe · WebGL":"Loading globe"}</span></div><div className="segmented" aria-label="Map projection"><button type="button" aria-pressed={view==="region"} onClick={()=>{setView("region");setZoom(1);setGlobeReady(false);}}>Region</button><button type="button" aria-pressed={view==="globe"} onClick={()=>{if(view!=="globe"||globeUnavailable){setView("globe");setZoom(1);setGlobeUnavailable(false);setGlobeReady(false);}}}>Globe</button></div></div>
           {view==="globe"&&!globeUnavailable
-            ? <GlobeViewport assets={visible} boundaries={layerSettings.boundaries} zoom={zoom} selected={selected.id} resetKey={resetKey} countryId={countryMode?countryId:null} overlay={overlay} onCountry={pickCountry} onSelect={pickAsset} onZoom={setZoom} onReady={()=>setGlobeReady(true)} onUnavailable={()=>{setGlobeUnavailable(true);setGlobeReady(false);}}/>
-            : <MapPreview assets={visible} boundaries={layerSettings.boundaries} view={view} zoom={zoom} selected={selected} resetKey={resetKey} countryId={countryMode?countryId:null} overlay={overlay} onCountry={pickCountry} onSelect={pickAsset}/>}
+            ? <GlobeViewport picking={picking} onWaypoint={addWaypoint} assets={mapAssets} boundaries={layerSettings.boundaries} zoom={zoom} selected={selected.id} resetKey={resetKey} countryId={countryMode?countryId:null} overlay={overlay} onCountry={pickCountry} onSelect={pickAsset} onZoom={setZoom} onReady={()=>setGlobeReady(true)} onUnavailable={()=>{setGlobeUnavailable(true);setGlobeReady(false);}}/>
+            : <MapPreview picking={picking} onWaypoint={addWaypoint} assets={mapAssets} boundaries={layerSettings.boundaries} view={view} zoom={zoom} selected={selected} resetKey={resetKey} countryId={countryMode?countryId:null} overlay={overlay} onCountry={pickCountry} onSelect={pickAsset}/>}
           {view==="globe"&&globeUnavailable&&<div className="globe-fallback" role="status">WebGL unavailable. Showing the 2D globe. <button type="button" onClick={()=>{setGlobeUnavailable(false);setGlobeReady(false);}}>Retry 3D</button></div>}
           {view==="globe"&&globeReady&&!globeUnavailable&&<div className="globe-hint">Drag to rotate · Scroll or pinch to zoom</div>}
+          {picking&&<div className="map-picking-banner" role="status"><span><Crosshair size={16}/> {draft&&draft.waypoints.length>=corridorLimits.waypoints?"Waypoint limit reached":`Click or tap the map to add a waypoint · ${draft?.waypoints.length??0}/32`}</span><button type="button" className="secondary-button" onClick={()=>{setPicking(false);document.getElementById("corridor-builder")?.scrollIntoView({block:"start"});}}>Finish map picking</button></div>}
           <div className="map-controls"><div className="compass" aria-hidden="true"><Compass size={24} strokeWidth={1.4}/><span>N</span></div><div className="control-stack"><IconButton label="Zoom in" disabled={zoom>=ZOOM_LIMITS.max-.001} onClick={()=>setZoom(v=>clampZoom(v+.2))}><Plus size={20}/></IconButton><IconButton label="Zoom out" disabled={zoom<=ZOOM_LIMITS.min+.001} onClick={()=>setZoom(v=>clampZoom(v-.2))}><Minus size={20}/></IconButton></div><IconButton label="Reset map view" onClick={()=>{setZoom(1);setResetKey(v=>v+1);}}><Crosshair size={19}/></IconButton></div>
-          <div className="map-bottom"><div className="map-inspector"><MapPin size={18}/><div><strong>{countryMode?countryName(countryId):selected.name}</strong><span>{countryMode?(countryProvider.get(countryId)?"Country · WDI snapshot":"Country · No snapshot data"):`${selected.country??categoryLabels[selected.category]} · ${evidenceLabels[selected.status]}`}</span></div></div><span className="map-scale">{visible.length} assets visible<br/><small>{overlay==="none"?"Dated data · schematic networks":`${countrySources[overlay].label} · ${countrySources[overlay].year}`}</small></span></div>
+          <div className="map-bottom"><div className="map-inspector"><MapPin size={18}/><div><strong>{countryMode?countryName(countryId):selected.name}</strong><span>{countryMode?(countryProvider.get(countryId)?"Country · WDI snapshot":"Country · No snapshot data"):`${selected.country??categoryLabels[selected.category]} · ${evidenceLabels[selected.status]}`}</span></div></div><span className="map-scale">{visible.length} assets visible{preview.length>0&&<><br/>+ {preview.length} draft features</>}<br/><small>{overlay==="none"?"Dated data · schematic networks":`${countrySources[overlay].label} · ${countrySources[overlay].year}`}</small></span></div>
         </section>
         <aside className="panel scenario-panel" aria-label="Scenario builder">
           <SectionHeading icon={<Settings2 size={18}/>} action={<IconButton label={scenarioOpen?"Collapse scenario":"Expand scenario"} onClick={()=>setScenarioOpen(v=>!v)} aria-expanded={scenarioOpen}>{scenarioOpen?<ChevronRight size={19}/>:<ChevronLeft size={19}/>}</IconButton>}>Scenario builder</SectionHeading>
@@ -101,6 +123,7 @@ export function AtlasWorkspace() {
           </div>}
         </aside>
       </div>
+      <CorridorBuilder corridors={corridors} draft={draft} editingId={editingId} picking={picking} visibleIds={visibleIds} onDraft={setDraft} onNew={()=>{setEditingId(null);setDraft(emptyCorridor());}} onEdit={id=>{const c=corridors.find(item=>item.id===id);if(c){setEditingId(id);setDraft(toDraft(c));}}} onCancel={cancelDraft} onSave={saveCorridor} onRemove={id=>{setCorridors(current=>current.filter(item=>item.id!==id));if(selectedId===id)setSelectedId("baku");}} onSelect={selectCorridor} onPicking={setMapPicking}/>
       <TransportNetwork assets={assets} visible={visible} selected={selected} mode={transportMode} lifecycle={transportLifecycle} enabled={transportEnabled} onMode={setTransportMode} onLifecycle={setTransportLifecycle} onEnable={setTransportEnabled} onSelect={pickTransport}/>
       <EnergyNetwork assets={assets} visible={visible} selected={selected} commodity={commodity} lifecycle={energyLifecycle} enabled={layerSettings.energy} onCommodity={setCommodity} onLifecycle={setEnergyLifecycle} onEnable={value=>setLayerSettings(current=>({...current,energy:value}))} onSelect={pickEnergy}/>
       <CountryIntelligence selected={countryId} onSelect={pickCountry} overlay={overlay} onOverlay={setOverlay}/>
@@ -108,6 +131,6 @@ export function AtlasWorkspace() {
       <section className="panel timeline" aria-label="Illustrative scenario year"><div className="timeline-heading"><span>Scenario year</span><strong>{year}</strong></div><div className="timeline-slider"><input aria-label="Scenario year" type="range" min="2026" max="2040" value={year} onChange={e=>setYear(Number(e.target.value))}/><div><span>2026</span><span>2030</span><span>2035</span><span>2040</span></div></div><span className="timeline-note">Year is a label, not a forecast</span></section>
       <section className="panel outcomes" aria-label="Illustrative model outcomes"><div className="outcome-heading"><div><span className="section-kicker">MODEL PREVIEW · {year}</span><h2>Selected outcomes</h2></div><StatusBadge>Illustrative inputs</StatusBadge></div><div className="outcome-grid"><div className="metric"><span>Annual capacity</span><strong>{result.capacity.toFixed(1)} <small>Mt/yr</small></strong><div className="metric-track"><span style={{width:`${result.capacity/40*100}%`}}/></div></div><div className="metric"><span>Annual throughput</span><strong className="metric-accent">{throughput.toFixed(1)} <small>Mt/yr</small></strong><div className="metric-track"><span className="mint" style={{width:`${throughput/40*100}%`}}/></div></div><div className="metric"><span>Unused capacity</span><strong>{(result.capacity-throughput).toFixed(1)} <small>Mt/yr</small></strong><div className="metric-caption"><ArrowDownRight size={15}/> {100-result.utilization}% unutilized</div></div></div></section>
     </main>
-    <footer className="footer"><span>ATLAS · Transportation networks release</span><span>Geographic preview: Natural Earth · Imported assertions unverified</span></footer>
+    <footer className="footer"><span>ATLAS · Corridor editor release</span><span>Geographic preview: Natural Earth · Imported assertions unverified</span></footer>
   </div>;
 }

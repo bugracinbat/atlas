@@ -3,7 +3,7 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 6 boundaries
+## Phase 7 boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
@@ -18,6 +18,8 @@ ATLAS separates an interactive geographic workspace from domain modeling, scenar
 | `src/domain/countries.ts` | Dated WDI provider, indicator values, bins and comparison | No framework |
 | `src/geospatial/countries.ts` | Numeric country IDs, centroids and spherical containment | D3, TopoJSON |
 | `src/components/country-intelligence.tsx` | Country chooser, profiles, map indicator and comparison | React, domain |
+| `src/domain/corridors.ts` | Typed draft validation, assumptions, preview and asset adapters | Domain types |
+| `src/components/corridor-builder.tsx` | Session corridor authoring, explicit controls | React, domain |
 | `src/domain/transport.ts` | Curated transport evidence, lifecycle, capacity and pure visibility predicate | Domain types |
 | `src/components/transport-network.tsx` | Transport mode and lifecycle filters and source inspector | React, domain |
 | `src/domain/energy.ts` | Curated dated energy data, capacity contracts and filters | Domain types |
@@ -70,3 +72,7 @@ The dated WDI provider remains independent of draft/applied scenario state. Both
 Curated energy records share the asset contract but add provenance-bound capacity and lifecycle fields; imported features never receive those fields. The workspace intersects energy-only filters with map layer/status filters and feeds the same immutable visible list to both renderers. Shared style keys keep documented planned/operational distinct. Energy facts are not connected to scenario calculations. See [ADR 0006](docs/adr/0006-energy-evidence.md).
 
 Transportation evidence uses the same asset contract and shared renderer styles, with an independent overlay and transport-only filters. Source capacity and lifecycle never feed the scenario engine. See [ADR 0007](docs/adr/0007-transport-evidence.md).
+
+## Hypothetical corridor authoring
+
+The workspace owns separate draft and committed records. Both renderers return geographic positions in explicit picking mode. Temporary preview assets are appended to the shared renderer list, but excluded from the catalog and asset picking. Validated saved records become hypothetical assets with session-only provenance. See [ADR 0008](docs/adr/0008-corridor-authoring.md).
