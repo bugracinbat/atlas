@@ -15,3 +15,5 @@ Corridor authoring is local session state with bounded inputs and geometry, no n
 Simulation inputs are finite and bounded, with at most 40 annual operating rows. The pure engine makes no requests, and exported JSON is created from the last completed result locally. It contains the user-entered assumptions and source identity; no file is uploaded or persisted automatically.
 
 Scenario comparison allows at most three alternatives and seven bounded one-at-a-time perturbations using the existing validated model. User names remain plain text. Exports are local JSON downloads; no uploads, backend persistence or remote computation.
+
+Temporal schedules remain local, bounded and explicitly hypothetical; imported arbitrary dates never become trusted evidence. No new network requests, storage, credentials or executable imports are introduced.

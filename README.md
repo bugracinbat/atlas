@@ -4,13 +4,13 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 9 — v0.9.0: scenario comparison, one-at-a-time sensitivity, versioned economic simulation and hypothetical corridor authoring. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 10 — v0.10.0: temporal intelligence, dated evidence filtering, hypothetical lifecycle schedules and scenario comparison. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
-![ATLAS desktop workspace showing the comparison and sensitivity workbench](docs/screenshots/desktop.webp)
+![ATLAS desktop workspace showing the temporal intelligence workbench](docs/screenshots/desktop.webp)
 
-[View the mobile workspace through the comparison panel](docs/screenshots/mobile.webp). Captured from the Phase 9 production build with the illustrative baseline and two alternative scenarios.
+[View the mobile timeline and map](docs/screenshots/mobile.webp). [View the expanded lifecycle ledger](docs/screenshots/temporal-records.webp). Screenshots show the hypothetical future view from the Phase 10 production build.
 
 ## Explore the workspace
 
@@ -27,7 +27,7 @@ ATLAS is an open-development global infrastructure and economic scenario explore
 - Explore seven source-documented energy features, with commodity and lifecycle filters, schematic routes, dated capacity and explicit provenance.
 - Explore country profiles with dated World Bank indicators across nine corridor-region countries; compare countries and visualize four thematic overlays. Switch map picking between countries and assets. Missing observations remain explicit.
 - Adjust annual capacity and utilization, apply the inputs and see calculated throughput and unused capacity.
-- Select an illustrative scenario year; it labels the scenario and does not change the model.
+- Explore dated catalog observations by year, or switch to a fictional future with explicit lifecycle milestones, manual controls and opt-in timeline playback. Author schedules for saved hypothetical corridors. The year does not change source facts, country observations or model arithmetic.
 - Collapse the layer and scenario panels; use the same workflow on mobile.
 
 Both renderers use bundled Natural Earth country data rather than a remote basemap service. The 3D globe is a shaded sphere with a generated cartographic texture, not satellite imagery or terrain elevation. Illustrative connections are hypothetical; curated energy and transportation connections represent broad documented corridors, not surveyed alignments. Imported claims are marked unverified unless explicitly hypothetical. No account, API key or paid map service is required.
@@ -57,6 +57,8 @@ The E2E suite starts the production server; build first. If Chromium is already 
 flowchart LR
   A[Next.js App Router] --> W[Client workspace]
   W --> U[Reusable controls and design tokens]
+  W --> Y[Temporal eligibility and schedules]
+  Y --> M
   W --> M[WebGL globe / Canvas fallback]
   W --> S[Pure scenario domain]
   W --> C[Validated asset catalog]
@@ -98,6 +100,8 @@ No backend, authentication, spatial database, live infrastructure feed, measured
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Temporal intelligence](docs/temporal-intelligence.md) | Evidence-year ledger, fictional schedules, playback and provenance |
+| [ADR 0011](docs/adr/0011-temporal-evidence.md) | Dated evidence and scenario time boundaries |
 | [Scenario comparison](docs/scenario-comparison.md) | Snapshot compatibility, presets, sensitivity and JSON replay |
 | [ADR 0010](docs/adr/0010-scenario-comparison.md) | Detached comparison snapshots and bounded sensitivity |
 | [Economic simulation](docs/simulation-engine.md) | Model equations, units, assumptions, fixture and replay contract |

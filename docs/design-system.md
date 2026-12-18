@@ -51,3 +51,7 @@ The corridor editor includes an explicit draft state, coordinate rows and refere
 The simulation workbench separates editable inputs from the last completed result. A stale-state banner, source identity, explicit units, responsive metric grid, zero-referenced cumulative cash-flow chart and expandable data table clarify the model. The chart is supported by a textual accessible data table.
 
 The comparison panel uses detached snapshot cards, distinguishable line colors/dashes, horizontally scrollable metrics/assumptions tables, and a zero-centered two-lane sensitivity chart with explicit numerical values and a full table. Inputs remain in the workbench above.
+
+## Temporal controls
+
+The timeline groups explicit modes, bounded year slider, stepped navigation and opt-in playback near the map. An expandable record table distinguishes time-filtered versus layer-hidden assets; fictional stages use amber labels without changing the hypothetical dashed map encoding. Schedules use labeled year inputs, explicit save and validation. No automatic playback or motion is required.

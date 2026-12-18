@@ -52,3 +52,7 @@ The economic workbench uses user assumptions and a hypothetical length, not live
 ## Comparison and sensitivity
 
 Comparison scenarios share source identity and schematic length, compatible units and a common horizon; different discount rates are explicitly identified. Relative perturbations are bounded and do not imply probability. See [scenario comparison](scenario-comparison.md).
+
+## Temporal evidence
+
+Phase 10 uses an explicitly enumerated ledger of observation years from the existing curated sources, not commissioning dates or complete historical inventory. Frozen source records in a future view are not forecasts. Fictional schedule stages retain hypothetical provenance; imports never become dated evidence. See [temporal intelligence](temporal-intelligence.md).

@@ -3,7 +3,7 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 9 boundaries
+## Phase 10 boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
@@ -18,6 +18,8 @@ ATLAS separates an interactive geographic workspace from domain modeling, scenar
 | `src/domain/countries.ts` | Dated WDI provider, indicator values, bins and comparison | No framework |
 | `src/geospatial/countries.ts` | Numeric country IDs, centroids and spherical containment | D3, TopoJSON |
 | `src/components/country-intelligence.tsx` | Country chooser, profiles, map indicator and comparison | React, domain |
+| `src/domain/temporal.ts` | Pure annual evidence eligibility, validated scenario milestones and stage metadata | Domain asset types |
+| `src/components/temporal-explorer.tsx` | Accessible timeline, playback, records and local schedule editor | React, domain |
 | `src/domain/comparison.ts` | Detached snapshots, compatibility, pure presets, sensitivity, comparison export | Simulation domain |
 | `src/components/scenario-comparison.tsx` | Baseline/alternative capture, comparative charts and tables | React, domain |
 | `src/domain/simulation.ts` | Pure versioned economic engine, explicit units, canonical input and export | Domain types |
@@ -88,3 +90,7 @@ The workbench derives a source snapshot from a saved hypothetical corridor or th
 ## Scenario comparison
 
 The simulation workbench passes its last completed result and stale flag to a separate comparison component. Capture recomputes canonical detached snapshots, and pure comparisons enforce model/source/unit/horizon compatibility. One-at-a-time sensitivity varies only one validated baseline field per evaluation; the versioned export preserves actual inputs and outputs. See [ADR 0010](docs/adr/0010-scenario-comparison.md).
+
+## Temporal intelligence
+
+The workspace owns mode, selected year and local schedules. The pure domain composes temporal eligibility before the existing category, evidence and network-specific filters; both renderers receive the same list. Draft features remain independently visible. The timeline renders dated observations and explicitly hypothetical stages without changing asset provenance. Source records, country indicators, financial models and geographic boundaries are not time series. See [ADR 0011](docs/adr/0011-temporal-evidence.md).

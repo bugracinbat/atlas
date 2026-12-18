@@ -399,3 +399,47 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 @media(max-width:950px){.compare-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-collection{grid-column:1/-1}.compare-output{grid-template-columns:1fr}}
 @media(max-width:520px){.compare-controls,.compare-output,.compare-toolbar{padding:11px}.compare-controls{grid-template-columns:1fr}.compare-chart>svg text{font-size:19px}.comparison-table-scroll{max-width:100%}.compare-output{gap:10px}}
 .comparison-table .compare-delta th,.comparison-table .compare-delta td{color:var(--cyan-bright)}
+
+/* Temporal intelligence */
+.temporal-panel{margin-bottom:12px;min-width:0}
+.temporal-content{padding:12px 16px;display:grid;gap:12px}
+.temporal-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.temporal-modes{flex-shrink:0;max-width:100%}
+.temporal-modes button{white-space:normal;line-height:1.35}
+.temporal-mode-note{font-size:12px;color:var(--muted);flex:1;min-width:220px}
+.temporal-axis{display:flex;gap:14px;align-items:center}
+.temporal-play{display:flex;gap:4px}
+.temporal-play .icon-button{width:32px;height:32px}
+.temporal-summary{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.temporal-summary span{background:var(--panel-raised);border:1px solid var(--line);border-radius:5px;padding:6px 9px}
+.temporal-summary strong{font-family:var(--mono);color:var(--cyan-bright);margin-right:3px}
+.temporal-details{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.temporal-details summary{font-size:12px;color:var(--cyan-bright);cursor:pointer}
+.temporal-selected{font-size:12px;color:var(--muted);margin:10px 0}
+.temporal-records{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:6px}
+.temporal-records table{border-collapse:collapse;width:100%;min-width:620px;font-size:12px;text-align:left}
+.temporal-records caption{text-align:left;padding:9px;color:var(--muted)}
+.temporal-records th,.temporal-records td{padding:8px;border-top:1px solid var(--line);text-align:left}
+.temporal-records thead th{background:var(--panel-raised);color:var(--muted)}
+.temporal-records tbody th{font-weight:500}
+.temporal-records tbody th button{text-align:left;white-space:normal}
+.temporal-fiction{color:#fbbf24}
+.temporal-config{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel-raised)}
+.temporal-config label{display:grid;gap:5px;color:var(--muted);font-size:12px}
+.temporal-config select,.temporal-config input{background:var(--panel);color:var(--text);border:1px solid var(--line-strong);border-radius:5px;padding:8px;min-width:0;width:100%}
+.temporal-config p{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 0}
+.temporal-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.temporal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.temporal-editor [role=alert]{color:#fda4af}
+@media(max-width:700px){
+  .temporal-content{padding:10px;gap:10px}
+  .temporal-top{gap:8px}
+  .temporal-modes{width:100%;display:flex}
+  .temporal-modes button{flex:1;font-size:11px}
+  .temporal-mode-note{min-width:0;flex-basis:100%;font-size:11px}
+  .temporal-axis{gap:8px;flex-wrap:wrap}
+  .temporal-axis .timeline-slider{order:3;flex-basis:100%}
+  .temporal-axis .timeline-heading{margin-right:auto}
+  .temporal-axis .secondary-button{font-size:10px}
+  .temporal-fields{grid-template-columns:1fr}
+}

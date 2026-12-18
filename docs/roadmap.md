@@ -31,3 +31,5 @@ Phase 7 adds session-scoped hypothetical corridors, direct cross-renderer waypoi
 Phase 8 adds deterministic, versioned single-corridor operating cash-flow calculations, explicit compatible units and inputs, last-run isolation, cumulative cash-flow visualization and JSON export. Phase 9 will focus on baseline/scenario comparison and sensitivity analysis.
 
 Phase 9 adds session-scoped baseline capture, three alternative scenarios with compatible basis, deterministic presets, one-at-a-time sensitivity and versioned comparison exports. Phase 10 will focus on temporal intelligence.
+
+Phase 10 adds annual dated-observation filtering, frozen snapshot versus explicit hypothetical timelines, bounded lifecycle schedules and optional playback across both renderers. Phase 11 will focus on graph connectivity and network analytics.
