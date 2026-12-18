@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 — Flagship demo and release preparation
+- Guided, reproducible fictional Caspian corridor experiment spanning map, timeline, network resilience and economics.
+- Explicit confirmation before replacing an in-memory workspace; existing saved records remain intact and detached.
+- Production screenshots, technical case study, documentation index, reproducible metrics and release notes.
+- Manually gated release workflow for the reviewed main commit; quality and browser checks required before publication.
+- Original app icon and v1.0 metadata.
+
 ## 0.14.0 — Production readiness
 - Explicit public-demo and local persistence deployment boundaries, fail-closed misconfiguration and loopback host/fetch metadata guard.
 - Enforced browser security policy, bounded request windows, body timeout, request correlation and structured redacted diagnostics.

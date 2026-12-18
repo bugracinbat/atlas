@@ -1,0 +1,68 @@
+name: Publish ATLAS v1.0.0
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Enter v1.0.0 to publish the reviewed main commit'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: atlas-release-v1
+  cancel-in-progress: false
+jobs:
+  quality:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'v1.0.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: node -e "if (require('./package.json').version !== '1.0.0' || require('./package-lock.json').version !== '1.0.0' || require('./package-lock.json').packages[''].version !== '1.0.0') process.exit(1)"
+      - run: npm ci
+      - run: npm run check
+      - run: npm run smoke:deployment
+      - run: npm run audit:production
+  browser:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'v1.0.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e
+  publish:
+    needs: [quality, browser]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish exact reviewed main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test -z "$(git ls-remote --tags origin refs/tags/v1.0.0)"
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite"
+            exit 1
+          fi
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "ATLAS v1.0.0" --notes-file docs/release-notes-v1.0.0.md

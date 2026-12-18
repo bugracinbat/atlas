@@ -501,3 +501,23 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 @media(max-width:550px){.workspace-library-content{padding:10px}.workspace-library-controls{grid-template-columns:1fr}.workspace-library-actions button{flex:1;justify-content:center}}
 
 .network-pagination { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:8px; color:var(--muted); font-size:12px; }
+
+/* Flagship demo: compact by default, with responsive step navigation after explicit load. */
+.flagship-demo { border-color: var(--line-strong); }
+.flagship-content { padding: 12px 16px; display: grid; gap: 12px; }
+.flagship-intro { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.flagship-intro p,.flagship-confirm p { color: var(--text); font-size: 13px; line-height: 1.5; }
+.flagship-intro small,.flagship-guide small { color: var(--muted); font-size: 11px; line-height: 1.45; display:block; margin-top: 3px; }
+.flagship-load { width: auto; flex-shrink: 0; white-space: nowrap; }
+.flagship-confirm { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 12px; background:#18272d; border:1px solid #966e38; border-radius: 6px; }
+.flagship-confirm>div { display:flex; flex-wrap:wrap; gap:8px; }
+.flagship-guide { border-top:1px solid var(--line); padding-top:12px; }
+.flagship-guide>p { font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; margin-bottom:10px; }
+.flagship-guide>p svg { color:#72dded; flex-shrink:0; }
+.flagship-guide ol { list-style:none; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+.flagship-guide li { border:1px solid var(--line); border-radius:6px; padding:10px; background:#081724; }
+.flagship-guide a { display:flex; align-items:center; gap:5px; color:#72dded; font-size:12px; font-weight:600; text-decoration:none; }
+.flagship-guide a:hover { text-decoration:underline; }
+.flagship-guide a svg { flex-shrink:0; }
+@media(max-width:900px) { .flagship-guide ol { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:600px) { .flagship-content{padding:12px}.flagship-intro,.flagship-confirm { align-items:stretch; flex-direction:column; gap:10px; }.flagship-load{width:100%}.flagship-guide ol{grid-template-columns:repeat(2,minmax(0,1fr))}.flagship-guide li:last-child{grid-column:1/-1} }

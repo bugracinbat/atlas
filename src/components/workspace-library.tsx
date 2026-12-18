@@ -9,7 +9,7 @@ async function request<T>(path:string,method="GET",data?:unknown):Promise<T>{
   try{response=await fetch("/api/workspaces"+path,{method,cache:"no-store",signal:AbortSignal.timeout(8000),...(data===undefined?{}:{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})});}catch{throw new Error(method==="GET"?"Unable to reach workspace storage. Refresh the list to retry.":"Storage request interrupted. Refresh the list before retrying; the write may have completed.");}
   const result=await response.json();if(!response.ok)throw new Error(result.error??"Workspace request failed.");return result as T;
 }
-export function WorkspaceLibrary({capture,onRestore}:{capture:()=>WorkspaceSnapshot;onRestore:(snapshot:WorkspaceSnapshot)=>void}){
+export function WorkspaceLibrary({capture,onRestore,detachToken=0,onBusyChange}:{capture:()=>WorkspaceSnapshot;onRestore:(snapshot:WorkspaceSnapshot)=>void;detachToken?:number;onBusyChange?:(busy:boolean)=>void}){
   const [records,setRecords]=useState<WorkspaceSummary[]>([]);
   const [selected,setSelected]=useState("");
   const [active,setActive]=useState<WorkspaceSummary|null>(null);
@@ -19,9 +19,11 @@ export function WorkspaceLibrary({capture,onRestore}:{capture:()=>WorkspaceSnaps
   const [status,setStatus]=useState("Checking local workspace storage…");
   const [error,setError]=useState("");
   const [confirmDelete,setConfirmDelete]=useState(false);
+  const [lastDetach,setLastDetach]=useState(detachToken);
+  if(lastDetach!==detachToken){setLastDetach(detachToken);setSelected("");setActive(null);setName("");setConfirmDelete(false);setError("");if(available)setStatus("Demo detached from saved records. Save as a new workspace.");}
   const refresh=useCallback(async()=>{try{const result=await request<{workspaces:WorkspaceSummary[]}>("");setRecords(result.workspaces);setAvailable(true);setStatus("Local workspace storage ready.");}catch(e){setAvailable(false);setStatus(e instanceof Error?e.message:"Workspace storage unavailable.");}},[]);
   useEffect(()=>{void refresh();},[refresh]);
-  const execute=async(action:()=>Promise<void>)=>{setBusy(true);setError("");setConfirmDelete(false);try{await action();}catch(e){setError(e instanceof Error?e.message:"Workspace request failed.");}finally{setBusy(false);}};
+  const execute=async(action:()=>Promise<void>)=>{setBusy(true);onBusyChange?.(true);setError("");setConfirmDelete(false);try{await action();}catch(e){setError(e instanceof Error?e.message:"Workspace request failed.");}finally{setBusy(false);onBusyChange?.(false);}};
   const storeRecord=(record:WorkspaceRecord)=>{const item:WorkspaceSummary={id:record.id,name:record.name,revision:record.revision,createdAt:record.createdAt,updatedAt:record.updatedAt};setRecords(old=>[item,...old.filter(r=>r.id!==item.id)]);setSelected(item.id);setActive(item);setName(item.name);return item;};
   const save=(update:boolean)=>execute(async()=>{const snapshot=validateWorkspace(capture()),label=workspaceName(name);
     const record=await request<WorkspaceRecord>(update&&active?"/"+active.id:"",update?"PUT":"POST",{name:label,snapshot,...(update&&active?{revision:active.revision}:{})});

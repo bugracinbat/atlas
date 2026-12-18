@@ -1,0 +1,13 @@
+import {createFlagshipDemo} from "../src/domain/demo";
+import {restoredSchedules} from "../src/domain/workspace";
+import {corridorAsset} from "../src/domain/corridors";
+import {builtInAssets,visibleAssets} from "../src/domain/assets";
+import {temporalAssets} from "../src/domain/temporal";
+import {analyzeNetwork} from "../src/domain/network-analysis";
+import {runSimulation} from "../src/domain/simulation";
+const demo=createFlagshipDemo(),asset=corridorAsset(demo.corridors[0]),s=demo.settings;
+const assets=visibleAssets(temporalAssets([...builtInAssets,asset],s.temporalMode,s.year,restoredSchedules(demo)),s.layers,s.status);
+const request={assets,scope:s.networkScope,evidence:s.networkEvidence,origin:s.networkOrigin,destination:s.networkDestination,omission:""};
+const initial=analyzeNetwork(request),omitted=analyzeNetwork({...request,omission:asset.id});
+const economic=[demo.analysis.baseline,...demo.analysis.alternatives].map(scenario=>{const r=runSimulation(scenario.inputs);return {name:scenario.name,throughputMtYear:r.annualThroughput,capexUsdMillion:r.initialCapex,npvUsdMillion:r.netPresentValue,paybackYears:r.undiscountedPaybackYears};});
+console.log(JSON.stringify({fictional:true,source:demo.analysis.lastRun.source,initialSchematicKm:initial.activePath?.distanceKm,omittedSchematicKm:omitted.activePath?.distanceKm,initialCycles:initial.summary.cycleRank,omittedCycles:omitted.scenarioSummary.cycleRank,economic},null,2));

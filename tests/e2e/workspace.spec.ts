@@ -693,3 +693,35 @@ test("production health, readiness and local workspace responses avoid sensitive
   const denied=await page.request.get("/api/workspaces",{headers:{"sec-fetch-site":"cross-site"}});expect(denied.status()).toBe(403);expect(denied.headers()["set-cookie"]).toBeUndefined();
   const list=await page.request.get("/api/workspaces");expect(list.status()).toBe(200);expect(list.headers()["x-request-id"]).toMatch(/^[a-f0-9-]{36}$/);
 });
+
+test("guided demo is explicit, detaches saved records, supports analysis and restores original",async({page})=>{
+  await page.goto("/");
+  const guide=page.getByRole("region",{name:"Flagship demo"}),library=page.getByRole("region",{name:"Saved workspaces"});
+  await expect(library.getByText("Local workspace storage ready.")).toBeVisible();
+  await library.getByLabel("Workspace name").fill("Original pre-demo workspace");
+  await library.getByRole("button",{name:"Save new workspace"}).click();
+  await expect(library.getByText("Saved Original pre-demo workspace · revision 1.")).toBeVisible();
+  await guide.getByRole("button",{name:"Load guided demo"}).click();
+  await expect(guide.getByRole("group",{name:"Confirm demo replacement"})).toContainText("Saved records remain untouched");
+  await guide.getByRole("button",{name:"Cancel"}).click();
+  await expect(library.getByRole("button",{name:"Update saved workspace"})).toBeEnabled();
+  await guide.getByRole("button",{name:"Load guided demo"}).click();
+  await guide.getByRole("button",{name:"Load fictional workspace"}).click();
+  await expect(guide.getByRole("status")).toContainText("Demo loaded");
+  await expect(library.getByRole("button",{name:"Update saved workspace"})).toBeDisabled();
+  await expect(library.getByLabel("Saved workspace")).toHaveValue("");
+  const sim=page.getByRole("region",{name:"Economic simulation"});
+  await expect(sim.getByLabel("Model source")).toHaveValue("scenario-corridor-1");
+  await expect(sim.getByLabel("Model annual capacity")).toHaveValue("12");
+  await expect(page.getByRole("region",{name:"Scenario comparison"}).getByText("3 scenarios · changes local until saved",{exact:true})).toBeVisible();
+  await guide.getByRole("link",{name:"Test network resilience"}).click();
+  await expect(page).toHaveURL(/#network-analytics$/);
+  const network=page.getByRole("region",{name:"Network analytics"});
+  await network.getByLabel("Omit hypothetical corridor").selectOption("scenario-corridor-1");
+  await expect(network.getByText(/Path difference: \+/)).toBeVisible();
+  await library.getByLabel("Saved workspace").selectOption({label:"Original pre-demo workspace · r1"});
+  await library.getByRole("button",{name:"Load workspace"}).click();
+  await expect(library.getByText("Loaded Original pre-demo workspace · revision 1.")).toBeVisible();
+  await expect(sim.getByLabel("Model source")).toHaveValue("illustrative-example");
+  await expect(guide.getByRole("link",{name:"Test network resilience"})).toHaveCount(0);
+});

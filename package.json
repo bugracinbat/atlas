@@ -1,6 +1,6 @@
 {
   "name": "atlas",
-  "version": "0.14.0",
+  "version": "1.0.0",
   "description": "Global infrastructure and economic scenario simulator",
   "scripts": {
     "dev": "next dev",
@@ -14,7 +14,8 @@
     "check:bundle": "node scripts/check-bundle.mjs",
     "benchmark": "vitest bench --run",
     "audit:production": "npm audit --omit=dev --audit-level=high",
-    "smoke:deployment": "node scripts/smoke-deployment.mjs"
+    "smoke:deployment": "node scripts/smoke-deployment.mjs",
+    "demo:metrics": "vite-node scripts/measure-demo.ts"
   },
   "dependencies": {
     "d3-geo": "3.1.2",

@@ -42,7 +42,7 @@ export function TemporalExplorer({mode,year,assets,visible,selected,schedules,on
   },[active,mode,year,onYear]);
   function changeMode(value:TemporalMode){setPlaying(false);onMode(value);}
   function changeYear(value:number){setPlaying(false);onYear(clampYear(value,mode));}
-  return <section className="panel temporal-panel" aria-label="Temporal intelligence">
+  return <section className="panel temporal-panel" id="temporal-intelligence" aria-label="Temporal intelligence">
     <SectionHeading icon={<CalendarClock size={18}/>} action={<span className="catalog-count">{visible.length} on map · {eligible.length} eligible</span>}>Temporal intelligence</SectionHeading>
     <div className="temporal-content">
       <div className="temporal-top"><div className="segmented temporal-modes" aria-label="Timeline mode">{(Object.keys(modeLabels) as TemporalMode[]).map(value=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>changeMode(value)}>{modeLabels[value]}</button>)}</div><span className="temporal-mode-note">{descriptions[mode]}</span></div>
