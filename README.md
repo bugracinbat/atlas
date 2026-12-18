@@ -48,6 +48,8 @@ npm run build
 ATLAS_DEPLOYMENT=public npm run start
 ```
 
+For a database-free static portfolio deployment, see [GitHub Pages](docs/github-pages.md).
+
 See [deployment and operations](docs/deployment.md) for Docker, security boundaries, probes and recovery. Public mode refuses persistence. Do not expose the local storage API to the internet.
 
 ## Architecture
