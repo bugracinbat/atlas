@@ -60,3 +60,7 @@ Phase 10 uses an explicitly enumerated ledger of observation years from the exis
 ## Schematic topology
 
 Phase 11 uses exact authored shared vertices; no intersections, transfer services, routing, interoperable energy connections or operating capacity are inferred. The graph is undirected and weighted by spherical length. Connectivity and degree describe only visible schematic geometry, while hypothetical omission never mutates source data. See [network analytics](network-analytics.md).
+
+## Persisted snapshots
+
+Canonical versioned workspace snapshots preserve hypothetical and unverified provenance and completed simulation inputs; outputs are recomputed. Bundled reference data is not duplicated or upgraded by saved snapshots. See [workspace persistence](workspace-persistence.md).

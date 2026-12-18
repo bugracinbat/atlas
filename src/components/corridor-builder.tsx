@@ -14,7 +14,7 @@ export function CorridorBuilder({corridors,draft,editingId,picking,visibleIds,on
   let length:number|null=null;
   if(draft){try{length=corridorLength(validateWaypoints(draft.waypoints));}catch{/* invalid/incomplete draft */}}
   return <section id="corridor-builder" className="panel corridor-panel" aria-label="Corridor editor">
-    <SectionHeading icon={<Route size={18}/>} action={<span className="catalog-count">{corridors.length} / {corridorLimits.corridors} saved · session only</span>}>Hypothetical corridors</SectionHeading>
+    <SectionHeading icon={<Route size={18}/>} action={<span className="catalog-count">{corridors.length} / {corridorLimits.corridors} saved · changes local until saved</span>}>Hypothetical corridors</SectionHeading>
     <div className="corridor-toolbar"><p className="asset-notice">Design a new connection on the globe or regional map. All saved corridors are hypothetical. Select a saved corridor in the economic simulation to copy its assumptions.</p><button type="button" className="secondary-button" disabled={!!draft||corridors.length>=corridorLimits.corridors} onClick={()=>{setSubmitError("");onNew();}}><Plus size={15}/> New corridor</button></div>
     {draft&&<form className="corridor-form" noValidate onSubmit={event=>{event.preventDefault();try{validateCorridor(draft,editingId??"new");onSave(draft);setSubmitError("");}catch(error){setSubmitError(error instanceof Error?error.message:"Invalid corridor.");}}}>
       <div className="corridor-form-head"><h3>{editingId?"Edit corridor":"New corridor draft"}</h3><span className="evidence-chip hypothetical">Unsaved draft</span></div>

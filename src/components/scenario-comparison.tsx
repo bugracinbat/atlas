@@ -1,8 +1,9 @@
 "use client";
-import {useMemo,useRef,useState} from "react";
+import {useImperativeHandle,useMemo,useRef,useState,type Ref} from "react";
 import { ChartNoAxesColumnIncreasing,Download,GitCompareArrows,Plus,Trash2 } from "lucide-react";
 import {captureScenario,compareScenarios,compatibilityReason,exportComparison,MAX_ALTERNATIVES,presetScenario,SENSITIVITY_PERCENTS,type ComparisonResult,type ScenarioSnapshot,type SensitivityPercent} from "@/src/domain/comparison";
-import type {SimulationResult} from "@/src/domain/simulation";
+import {runSimulation,type SimulationResult} from "@/src/domain/simulation";
+import type {SavedAnalysis} from "@/src/domain/workspace";
 import {SectionHeading} from "./ui";
 
 const number=(n:number,max=2)=>new Intl.NumberFormat("en-US",{maximumFractionDigits:max}).format(n===0?0:n);
@@ -55,14 +56,16 @@ function Sensitivity({comparison}:{comparison:ComparisonResult}){
   <details className="sim-table-wrap"><summary>View sensitivity values</summary><div className="comparison-table-scroll" tabIndex={0} role="region" aria-label="Sensitivity results table"><table className="comparison-table"><caption>Actual inputs and modeled NPV (USD million)</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Low input</th><th scope="col">Low NPV</th><th scope="col">High input</th><th scope="col">High NPV</th></tr></thead><tbody>{comparison.sensitivity.map(row=><tr key={row.field}><th scope="row">{row.label}</th><td>{number(row.lowValue)} {row.unit}</td><td>{money(row.lowNpv)}</td><td>{number(row.highValue)} {row.unit}</td><td>{money(row.highNpv)}</td></tr>)}</tbody></table></div></details>
  </div>;
 }
-export function ScenarioComparison({lastRun,stale}:{lastRun:SimulationResult;stale:boolean}){
-  const [baseline,setBaseline]=useState(()=>captureScenario("baseline","Example baseline",lastRun));
-  const [alternatives,setAlternatives]=useState<ScenarioSnapshot[]>(()=>[presetScenario(baseline,"optimistic",20,"alternative-1"),presetScenario(baseline,"pessimistic",20,"alternative-2")]);
-  const [percent,setPercent]=useState<SensitivityPercent>(20);
+export type ComparisonHandle={snapshot:()=>Pick<SavedAnalysis,"baseline"|"alternatives"|"percent">};
+export function ScenarioComparison({lastRun,stale,initial,ref}:{lastRun:SimulationResult;stale:boolean;initial?:SavedAnalysis;ref?:Ref<ComparisonHandle>}){
+  const [baseline,setBaseline]=useState(()=>initial?captureScenario(initial.baseline.id,initial.baseline.name,runSimulation(initial.baseline.inputs)):captureScenario("baseline","Example baseline",lastRun));
+  const [alternatives,setAlternatives]=useState<ScenarioSnapshot[]>(()=>initial?initial.alternatives.map(s=>captureScenario(s.id,s.name,runSimulation(s.inputs))):[presetScenario(baseline,"optimistic",20,"alternative-1"),presetScenario(baseline,"pessimistic",20,"alternative-2")]);
+  const [percent,setPercent]=useState<SensitivityPercent>(initial?.percent??20);
   const [name,setName]=useState("");
   const [error,setError]=useState("");
-  const [notice,setNotice]=useState("Illustrative baseline and two bundled examples are loaded.");
-  const nextId=useRef(3);
+  const [notice,setNotice]=useState(initial?"Saved comparison restored.":"Illustrative baseline and two bundled examples are loaded.");
+  const nextId=useRef(Math.max(2,...alternatives.map(s=>Number(/^alternative-(\d+)$/.exec(s.id)?.[1]??0)))+1);
+  useImperativeHandle(ref,()=>({snapshot:()=>({baseline:{id:baseline.id,name:baseline.name,inputs:baseline.result.inputs},alternatives:alternatives.map(s=>({id:s.id,name:s.name,inputs:s.result.inputs})),percent})}),[baseline,alternatives,percent]);
   const comparison=useMemo(()=>compareScenarios(baseline,alternatives,percent),[baseline,alternatives,percent]);
   const incompatible=compatibilityReason(baseline.result.inputs,lastRun.inputs);
   const replaceBaseline=()=>{setBaseline(captureScenario("baseline","Captured baseline",lastRun));setAlternatives([]);setError("");setNotice("Last completed run captured as baseline; prior alternatives cleared.");};
@@ -74,7 +77,7 @@ export function ScenarioComparison({lastRun,stale}:{lastRun:SimulationResult;sta
   const preset=(direction:"optimistic"|"pessimistic")=>{try{addAlternative(presetScenario(baseline,direction,percent,`alternative-${nextId.current}`));}catch(err){setError(err instanceof Error?err.message:"Unable to generate preset.");}};
   const download=()=>{const url=URL.createObjectURL(new Blob([exportComparison(comparison)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download="atlas-comparison-v1.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   return <section className="panel scenario-comparison" id="scenario-comparison" aria-label="Scenario comparison">
-    <SectionHeading icon={<GitCompareArrows size={18}/>} action={<span className="catalog-count">{alternatives.length+1} {alternatives.length===0?"scenario":"scenarios"} · session only</span>}>Scenario comparison</SectionHeading>
+    <SectionHeading icon={<GitCompareArrows size={18}/>} action={<span className="catalog-count">{alternatives.length+1} {alternatives.length===0?"scenario":"scenarios"} · changes local until saved</span>}>Scenario comparison</SectionHeading>
     <div className="compare-toolbar"><div><strong>{baseline.result.inputs.source.name}</strong><p>{baseline.result.inputs.unit} · {baseline.result.inputs.horizonYears}-year common horizon · {baseline.result.modelVersion}</p></div><button className="secondary-button" type="button" onClick={download}><Download size={15}/> Export comparison JSON</button></div>
     <div className="compare-controls">
       <div className="compare-capture"><h3>Capture last completed run</h3><p className="sim-note">{stale?"Model inputs changed. Capture uses the last completed run, not unsaved changes.":"Capture a completed simulation as a baseline or alternative. Captures are detached snapshots."}</p><button type="button" className="secondary-button" onClick={replaceBaseline}>Replace baseline &amp; clear alternatives</button><label className="corridor-field">Alternative name<input value={name} maxLength={60} placeholder="e.g. Higher service fee" onChange={e=>{setName(e.target.value);setError("");}}/></label><button className="secondary-button" type="button" disabled={alternatives.length>=MAX_ALTERNATIVES||!!incompatible} onClick={capture}><Plus size={15}/> Capture alternative</button>{incompatible&&<p className="sim-note">{incompatible}</p>}</div>

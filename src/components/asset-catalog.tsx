@@ -27,7 +27,7 @@ export function AssetCatalog({assets,visible,selected,filter,onFilter,onSelect,o
   return <section className="panel catalog-panel" aria-label="Infrastructure asset catalog">
     <SectionHeading icon={<Database size={18}/>} action={<span className="catalog-count" aria-live="polite">{visible.length} of {assets.length} assets visible</span>}>Infrastructure catalog</SectionHeading>
     <div className="catalog-import">
-      <div className="import-description"><strong><Upload size={14}/> Import a GeoJSON dataset</strong><span>Point and LineString features · 256 KiB / 100 features · local session only</span></div>
+      <div className="import-description"><strong><Upload size={14}/> Import a GeoJSON dataset</strong><span>Point and LineString features · 256 KiB / 100 features · local until workspace saved</span></div>
       <div className="import-actions">
         <label className="file-upload"><span className="visually-hidden">Import GeoJSON file</span><input aria-label="Import GeoJSON file" type="file" accept=".geojson,.json,application/geo+json,application/json" disabled={loading} onChange={event=>{void importFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}}/></label>
         <a href="/example-infrastructure.geojson" download className="secondary-button"><Download size={15}/> Sample</a>

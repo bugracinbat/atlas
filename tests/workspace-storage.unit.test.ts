@@ -1,0 +1,50 @@
+import {describe,it,expect,afterEach} from "vitest";
+import {mkdtempSync,rmSync} from "node:fs";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {DatabaseSync} from "node:sqlite";
+import {SqliteWorkspaceRepository} from "../src/server/workspace-repository";
+import {initialWorkspace} from "../src/domain/workspace";
+import {createWorkspace,listWorkspaces,readWorkspace,updateWorkspace,deleteWorkspace} from "../src/server/workspace-http";
+const dirs:string[]=[];
+const dbPath=()=>{const d=mkdtempSync(join(tmpdir(),"atlas-storage-"));dirs.push(d);return join(d,"workspace.sqlite");};
+afterEach(()=>{delete process.env.ATLAS_DB_PATH;for(const dir of dirs.splice(0))rmSync(dir,{recursive:true,force:true});});
+describe("SQLite workspace repository",()=>{
+  it("migrates and persists across independent connections, with revision conflict checks",()=>{
+    const file=dbPath(),first=new SqliteWorkspaceRepository(file);
+    const created=first.create("owner-a","One",initialWorkspace());first.close();
+    const second=new SqliteWorkspaceRepository(file);
+    expect(second.get("owner-a",created.id)).toEqual(created);
+    expect(second.list("owner-b")).toEqual([]);
+    expect(()=>second.get("owner-b",created.id)).toThrow(/not found/);
+    const updated=second.update("owner-a",created.id,1,"Two",initialWorkspace());expect(updated.revision).toBe(2);
+    expect(()=>second.update("owner-a",created.id,1,"Stale",initialWorkspace())).toThrow(/changed elsewhere/);
+    expect(()=>second.delete("owner-a",created.id,1)).toThrow(/changed elsewhere/);
+    expect(second.get("owner-a",created.id).name).toBe("Two");
+    second.delete("owner-a",created.id,2);expect(second.list("owner-a")).toEqual([]);second.close();
+  });
+  it("rejects newer schema and caps records",()=>{const file=dbPath();const raw=new DatabaseSync(file);raw.exec("PRAGMA user_version=99");raw.close();expect(()=>new SqliteWorkspaceRepository(file)).toThrow(/Unsupported/);
+    const db=new SqliteWorkspaceRepository(":memory:");for(let i=0;i<20;i++)db.create("owner","name",initialWorkspace());expect(()=>db.create("owner","extra",initialWorkspace())).toThrow(/limit/);db.close();
+  });
+});
+const url="http://localhost:3000/api/workspaces";
+const req=(method:string,cookie?:string,data?:unknown,origin="http://localhost:3000")=>new Request(url,{method,headers:{...(cookie?{cookie}:{}),...(data===undefined?{}:{"Content-Type":"application/json"}),origin},...(data===undefined?{}:{body:JSON.stringify(data)})});
+describe("workspace HTTP",()=>{
+  it("disabled storage, browser session scoping, same-origin checks and optimistic revisions",async()=>{
+    expect((await listWorkspaces(req("GET"))).status).toBe(503);
+    process.env.ATLAS_DB_PATH=dbPath();
+    const list=await listWorkspaces(req("GET"));expect(list.status).toBe(200);const header=list.headers.get("set-cookie")!;expect(header).toContain("HttpOnly");expect(header).toContain("SameSite=Strict");const cookie=header.split(";")[0];
+    const payload={name:"Example",snapshot:initialWorkspace()};
+    expect((await createWorkspace(req("POST",undefined,payload))).status).toBe(401);
+    expect((await createWorkspace(req("POST",cookie,payload,"https://evil.example"))).status).toBe(403);
+    expect((await createWorkspace(req("POST",cookie,{...payload,snapshot:{schemaVersion:99}}))).status).toBe(400);
+    const normalized=new Request(url,{method:"POST",headers:{cookie,host:"127.0.0.1:3000",origin:"http://127.0.0.1:3000","Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const created=await createWorkspace(normalized);expect(created.status).toBe(201);const record=await created.json();
+    const other=(await listWorkspaces(req("GET"))).headers.get("set-cookie")!.split(";")[0];
+    expect((await readWorkspace(req("GET",other),record.id)).status).toBe(404);
+    expect((await updateWorkspace(req("PUT",cookie,{...payload,revision:1}),record.id)).status).toBe(200);
+    expect((await updateWorkspace(req("PUT",cookie,{...payload,revision:1}),record.id)).status).toBe(409);
+    expect((await deleteWorkspace(req("DELETE",cookie,{revision:2}),record.id)).status).toBe(200);
+    expect((await readWorkspace(req("GET",cookie),record.id)).status).toBe(404);
+  });
+});

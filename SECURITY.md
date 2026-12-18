@@ -19,3 +19,7 @@ Scenario comparison allows at most three alternatives and seven bounded one-at-a
 Temporal schedules remain local, bounded and explicitly hypothetical; imported arbitrary dates never become trusted evidence. No new network requests, storage, credentials or executable imports are introduced.
 
 Network analytics accepts only existing validated asset geometry, excludes unverified imports and drafts, and does not perform external requests. Omission is restricted to hypothetical assets and never rewrites source data; the map overlay does not participate in picking.
+
+## Workspace API
+
+Optional local persistence is disabled unless ATLAS_DB_PATH is set. Same-origin JSON mutations, bounded streaming body, hashed anonymous session ownership, parameterized SQL, bounded record quotas and revision checks reduce local risks. Do not enable on an unauthenticated public host. No account recovery or production identity exists. See [persistence threat model](docs/workspace-persistence.md).
