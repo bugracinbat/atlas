@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — Energy networks
+- Seven public-source energy features: six broad pipeline corridors and one regional export hub.
+- Separate curated evidence from user imports, dated lifecycles and capacity values with source-specific units and definitions.
+- Energy-specific explorer, commodity/lifecycle filtering and synchronized schematic styling across both renderers.
+- Source methodology, ADR 0006, screenshots, unit/browser tests.
+
 ## 0.4.0 — Country intelligence
 - Dated offline World Bank WDI snapshot of nine corridor-region countries, GDP/population/surface area and derived GDP per capita.
 - Country selection by numeric geometry ID, keyboard-accessible country chooser, mode-specific 3D and 2D picking.

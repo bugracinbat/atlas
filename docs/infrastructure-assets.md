@@ -43,10 +43,11 @@ Unknown properties are ignored. IDs must be unique after normalization; geometry
 | Evidence status | Meaning | Visual treatment |
 | --- | --- | --- |
 | Reference point | Approximate geographic city reference, not an infrastructure verification | Cyan |
+| Documented | Curated source-dated energy records, schematic geometry | Green solid operational, blue dashed planned |
 | Hypothetical | Built-in fictional line or explicitly hypothetical import | Amber dashed line/point |
 | Unverified | User-supplied data, including claims of existing or proposed lifecycle | Violet dashed line/point |
 
-Imported statuses and source metadata remain declared claims. A URL is not evidence of independent verification. The inspector exposes the declared lifecycle and source alongside the effective evidence status. Future trusted source integrations may introduce verified statuses, date, license, accuracy and provenance. No user import can mark itself verified.
+Imported statuses and source metadata remain declared claims. A URL is not evidence of independent verification. The inspector exposes the declared lifecycle and source alongside the effective evidence status. Phase 5 introduces curated document-backed energy metadata; no import can mark itself documented or create trusted energy facts. See [energy networks](energy-networks.md).
 
 ## Spatial calculations
 Use the spherical great-circle distance with a mean Earth radius of 6371.0088 km. Sum adjacent vertices to estimate line length. The inspector midpoint is the point halfway along the summed spherical path. Neither metric is surveyed route length, travel time, feasibility or ellipsoidal precision. WebGL samples each arc into bounded angular intervals to avoid chords through Earth; Canvas uses D3 projection and clipping. Both honor the same visibility filters and evidence palette.

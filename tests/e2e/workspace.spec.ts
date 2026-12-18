@@ -167,3 +167,51 @@ test("country mode and thematic layer synchronize across globe and regional view
   await expect(map).toHaveAttribute("data-country","");
   await expect(map).toHaveAttribute("data-overlay","gdp");
 });
+
+test("energy catalog filters and preserves source-specific capacity semantics across renderers",async({page})=>{
+  await page.goto("/");
+  const panel=page.getByRole("region",{name:"Energy network",exact:true});
+  const globe=page.getByRole("img",{name:/Interactive 3D globe/});
+  await expect(globe).toHaveAttribute("data-visible-assets","13");
+  await panel.getByRole("button",{name:"Show energy layer"}).click();
+  await expect(globe).toHaveAttribute("data-visible-assets","21");
+  await panel.getByLabel("Energy commodity").selectOption("gas");
+  await panel.getByLabel("Energy lifecycle").selectOption("documented-proposed");
+  await expect(globe).toHaveAttribute("data-visible-assets","14");
+  await panel.getByRole("button",{name:/Central Asia–China Gas Pipeline \(Line D\)/}).click();
+  const detail=panel.getByLabel("Selected energy details");
+  await expect(detail.getByText("Reported planned",{exact:true})).toBeVisible();
+  await expect(detail.getByText("1.1 Tcf/year",{exact:true})).toBeVisible();
+  await expect(detail.getByText(/Planned capacity in EIA table 4/)).toBeVisible();
+  await expect(detail.getByRole("link",{name:/Capacity source/})).toHaveAttribute("href",/eia\.gov/);
+  await expect(globe).toHaveAttribute("data-selected","energy-central-d");
+  const assetDetail=page.getByLabel("Selected asset details");
+  await expect(assetDetail.getByRole("link",{name:"View energy source and capacity details"})).toHaveAttribute("href","#energy-network");
+  await expect(assetDetail.getByText("Approx. surface length",{exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:"Region",exact:true}).click();
+  const map=page.getByRole("img",{name:/Cartographic preview/});
+  await expect(map).toHaveAttribute("data-visible-assets","14");
+  await panel.getByLabel("Energy lifecycle").selectOption("all");
+  await panel.getByLabel("Energy commodity").selectOption("oil");
+  await expect(map).toHaveAttribute("data-visible-assets","15");
+  await panel.getByRole("button",{name:/Ceyhan oil export hub/}).click();
+  await expect(detail.getByText("Not published in snapshot",{exact:true})).toBeVisible();
+  await expect(detail.getByText(/City-region reference/)).toBeVisible();
+  await panel.getByRole("button",{name:"Hide energy layer"}).click();
+  await expect(map).toHaveAttribute("data-visible-assets","13");
+  await expect(detail.getByText(/Hidden on map/)).toBeVisible();
+});
+
+test("energy import cannot masquerade as documented operational data",async({page})=>{
+  await page.goto("/");
+  const panel=page.getByRole("region",{name:"Energy network",exact:true});
+  const sample={type:"FeatureCollection",features:[{type:"Feature",id:"energy-tanap",geometry:{type:"Point",coordinates:[30,40]},properties:{name:"Unverified pipeline assertion",category:"energy",status:"existing",energy:{commodity:"gas",reportedLifecycle:"existing"},sourceKind:"curated"}}]};
+  await page.getByLabel("Import GeoJSON file").setInputFiles({name:"assertion.geojson",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(sample))});
+  await expect(page.getByText(/Imported 1 feature/)).toBeVisible();
+  await panel.getByLabel("Energy lifecycle").selectOption("documented-operating");
+  await expect(panel.getByRole("button",{name:/Unverified pipeline assertion/})).toHaveCount(0);
+  await panel.getByLabel("Energy lifecycle").selectOption("unverified");
+  await expect(panel.getByRole("button",{name:/Unverified pipeline assertion/})).toBeVisible();
+  await expect(panel.getByLabel("Selected energy details").getByText(/No curated energy metadata/)).toBeVisible();
+  await expect(page.getByLabel("Selected asset details").getByText("Unverified",{exact:true})).toBeVisible();
+});

@@ -39,3 +39,6 @@ Use semantic tokens rather than arbitrary hardcoded colors in new controls. Dist
 
 ## Country intelligence
 The country workspace includes an explicit asset/country selection mode, native country/indicator selectors, dated metric cards with source links, fixed-bin swatches with text ranges, a no-data state, and paired relative bars with numeric labels. The layout stacks at tablet widths, and labels remain available without color or pointer input.
+
+## Energy network explorer
+The energy explorer uses labeled selectors, source-dated lifecycle and capacity cards, visible/hidden state, and a dedicated evidence legend. Capacity is shown with original units and source dates. Selection and filtering remain keyboard-operable; the responsive detail view stacks below the catalog.
