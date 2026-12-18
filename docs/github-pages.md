@@ -1,6 +1,6 @@
 # GitHub Pages public demo
 
-ATLAS has a separate, database-free static build designed for the public project URL at `https://bugracinbat.github.io/atlas/` once the owner enables Pages and the deployment succeeds. This is an expected URL, not proof that it is live.
+ATLAS has a separate, database-free static build deployed at [the public project website](https://bugracinbat.github.io/atlas/). The initial deployment was verified on December 18, 2026. Future deployments should be verified individually.
 
 ## Build and verify locally
 
@@ -23,7 +23,7 @@ The build stages just the application, client source and public assets in a temp
 3. In **Build and deployment**, set **Source** to **GitHub Actions**, not a branch.
 4. Merge the deployment PR. Alternatively, after merge run [ATLAS public demo](https://github.com/bugracinbat/atlas/actions/workflows/pages.yml) on main.
 5. Check the workflow result and use its emitted deployment URL. Confirm HTTPS, globe, guided demo, network worker, file import and downloads.
-6. Only after verifying the public URL, add it to the repository About section and README.
+6. Verify the public URL before updating the repository About section. The README now links to the verified initial deployment.
 
 The workflow builds and tests pull requests, but only deploys the default branch after its static browser tests pass. No paid hosting plan or separate hosting account is required for a public GitHub Pages project.
 

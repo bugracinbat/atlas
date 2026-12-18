@@ -14,6 +14,8 @@ test("static demo loads at the project path without an API, supports analysis an
   await expect(storage.getByRole("status")).toContainText("session-only");
   await expect(storage.getByRole("button",{name:"Refresh list"})).toHaveCount(0);
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute("content",/worker-src 'self'/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content","https://bugracinbat.github.io/atlas/atlas-social-preview.png");
+  const preview=await page.request.get(base+"/atlas-social-preview.png");expect(preview.status()).toBe(200);expect((await preview.body()).subarray(0,8).toString("hex")).toBe("89504e470d0a1a0a");
   const guide=page.getByRole("region",{name:"Flagship demo"});
   await guide.getByRole("button",{name:"Load guided demo"}).click();
   await guide.getByRole("button",{name:"Load fictional workspace"}).click();

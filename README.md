@@ -2,15 +2,21 @@
 
 **The world, interconnected.**
 
+[**Launch the public demo**](https://bugracinbat.github.io/atlas/) · [30-second product walkthrough](docs/media/atlas-walkthrough.mp4) · [Technical case study](docs/case-study.md)
+
 [![ATLAS CI](https://github.com/bugracinbat/atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/bugracinbat/atlas/actions/workflows/ci.yml)
 
 ATLAS is an interactive infrastructure intelligence and economic scenario explorer. Construct hypothetical corridors, inspect dated evidence, analyze schematic connectivity and compare reproducible economic outcomes in a single map-first workspace.
 
-![ATLAS v1.0 production build: interactive 3D globe and guided Caspian experiment](docs/screenshots/flagship.webp)
+[![ATLAS — infrastructure intelligence, real WebGL globe displaying a fictional Caspian link](public/atlas-social-preview.png)](https://bugracinbat.github.io/atlas/)
+
+[View the full production workspace](docs/screenshots/flagship.webp)
 
 [Guided demo](docs/flagship-demo.md) · [Technical case study](docs/case-study.md) · [Architecture](ARCHITECTURE.md) · [Documentation](docs/index.md) · [v1.0 release notes](docs/release-notes-v1.0.0.md)
 
 ## Experience ATLAS
+
+Open the [live website](https://bugracinbat.github.io/atlas/), select **Load guided demo** and confirm. No installation or account is needed. The public website is session-only; the local build supports optional SQLite persistence.
 
 | Capability | What you can do |
 | --- | --- |
@@ -87,6 +93,7 @@ Build before running browser tests. Set `CHROMIUM_PATH` to an existing Chromium 
 
 ## Engineering documentation
 
+- [Portfolio showcase and technical walkthrough](docs/showcase.md) — live demo, media, engineering discussion and setup.
 - [Technical case study](docs/case-study.md) — problem, architecture, trade-offs and measured demo outcomes.
 - [Full documentation index](docs/index.md) — data, algorithms, design system, deployment and architecture decision records.
 - [Roadmap](docs/roadmap.md) · [Release checklist](docs/release-checklist.md) · [Changelog](CHANGELOG.md).
