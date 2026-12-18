@@ -3,7 +3,7 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 8 boundaries
+## Phase 9 boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
@@ -18,6 +18,8 @@ ATLAS separates an interactive geographic workspace from domain modeling, scenar
 | `src/domain/countries.ts` | Dated WDI provider, indicator values, bins and comparison | No framework |
 | `src/geospatial/countries.ts` | Numeric country IDs, centroids and spherical containment | D3, TopoJSON |
 | `src/components/country-intelligence.tsx` | Country chooser, profiles, map indicator and comparison | React, domain |
+| `src/domain/comparison.ts` | Detached snapshots, compatibility, pure presets, sensitivity, comparison export | Simulation domain |
+| `src/components/scenario-comparison.tsx` | Baseline/alternative capture, comparative charts and tables | React, domain |
 | `src/domain/simulation.ts` | Pure versioned economic engine, explicit units, canonical input and export | Domain types |
 | `src/components/simulation-workbench.tsx` | Draft/run boundary, metrics, chart and download | React, domain |
 | `src/domain/corridors.ts` | Typed draft validation, assumptions, preview and asset adapters | Domain types |
@@ -82,3 +84,7 @@ The workspace owns separate draft and committed records. Both renderers return g
 ## Economic simulation
 
 The workbench derives a source snapshot from a saved hypothetical corridor or the illustrative example. A validated draft is passed to the pure versioned engine; changing inputs does not mutate its last result. The exported JSON includes canonical input, currency, model version and complete annual cash flows. The existing throughput preview and scenario year remain separate. See [ADR 0009](docs/adr/0009-versioned-simulation.md).
+
+## Scenario comparison
+
+The simulation workbench passes its last completed result and stale flag to a separate comparison component. Capture recomputes canonical detached snapshots, and pure comparisons enforce model/source/unit/horizon compatibility. One-at-a-time sensitivity varies only one validated baseline field per evaluation; the versioned export preserves actual inputs and outputs. See [ADR 0010](docs/adr/0010-scenario-comparison.md).

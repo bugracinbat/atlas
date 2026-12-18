@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Activity, Calculator, Download, Play } from "lucide-react";
 import { billingUnit,defaultDraft,exampleSource,exportSimulation,MODEL_VERSION,parseSimulationDraft,runSimulation,snapshotMatches,sourceFromCorridor,type SimulationDraft,type SimulationResult } from "@/src/domain/simulation";
 import type { CapacityUnit,Corridor } from "@/src/domain/corridors";
+import { ScenarioComparison } from "./scenario-comparison";
 import { SectionHeading,StatusBadge } from "./ui";
 
 const number=(value:number,max=2)=>new Intl.NumberFormat("en-US",{maximumFractionDigits:max}).format(value===0?0:value);
@@ -50,7 +51,7 @@ export function SimulationWorkbench({corridors}:{corridors:readonly Corridor[]})
     const url=URL.createObjectURL(new Blob([exportSimulation(result)],{type:"application/json"}));const link=document.createElement("a");
     link.href=url;link.download="atlas-simulation-v1.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  return <section className="panel simulation-panel" id="simulation-engine" aria-label="Economic simulation">
+  return <><section className="panel simulation-panel" id="simulation-engine" aria-label="Economic simulation">
     <SectionHeading icon={<Calculator size={18}/>} action={<StatusBadge>Model v1.0.0</StatusBadge>}>Economic simulation</SectionHeading>
     <div className="sim-intro"><p>Model a hypothetical corridor using explicit assumptions. Values are fictional inputs, not market estimates or investment recommendations.</p><span className="sim-version">{MODEL_VERSION}</span></div>
     <div className="sim-layout">
@@ -92,5 +93,5 @@ export function SimulationWorkbench({corridors}:{corridors:readonly Corridor[]})
         <p className="sim-note">Results are a single-corridor arithmetic model. Positive cash flow does not demonstrate feasibility, profitability in practice or economic benefit.</p>
       </div>
     </div>
-  </section>;
+  </section><ScenarioComparison lastRun={result} stale={stale}/></>;
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 — Scenario comparison and sensitivity
+- Detached baseline and up to three compatible alternatives, explicit last-run capture and replacement, named presets and signed absolute metric differences.
+- Overlaid cumulative cash-flow curves and complete assumption/metric tables.
+- Bounded one-at-a-time NPV sensitivity across seven inputs, sorted by maximum absolute impact, using actual perturbed inputs.
+- Versioned comparison JSON, updated screenshots, ADR 0010, source methodology and unit/browser regression tests.
+
 ## 0.8.0 — Economic simulation
 - Versioned deterministic single-corridor model with unit-bearing throughput, capital and operating costs, service revenue, year-end cash flow, NPV and simple payback.
 - Standalone workbench sourced from an illustrative example or saved hypothetical corridors, with explicit inputs and stale-result indicators.
