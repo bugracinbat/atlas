@@ -49,3 +49,5 @@ The transportation explorer reuses the evidence panel layout and semantic map pa
 The corridor editor includes an explicit draft state, coordinate rows and reference-city controls, accessible reorder/delete buttons, amber draft graphics, and a map-picking banner. Layouts stack on narrow screens.
 
 The simulation workbench separates editable inputs from the last completed result. A stale-state banner, source identity, explicit units, responsive metric grid, zero-referenced cumulative cash-flow chart and expandable data table clarify the model. The chart is supported by a textual accessible data table.
+
+The comparison panel uses detached snapshot cards, distinguishable line colors/dashes, horizontally scrollable metrics/assumptions tables, and a zero-centered two-lane sensitivity chart with explicit numerical values and a full table. Inputs remain in the workbench above.

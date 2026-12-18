@@ -48,3 +48,7 @@ Waypoint geometry is a user-authored schematic. Great-circle segment length is n
 ## Economic simulation
 
 The economic workbench uses user assumptions and a hypothetical length, not live estimates, surveyed geometry or sourced capacity. Model inputs and outputs use constant USD million, with distinct mass and gas-volume service units. See [simulation engine](simulation-engine.md).
+
+## Comparison and sensitivity
+
+Comparison scenarios share source identity and schematic length, compatible units and a common horizon; different discount rates are explicitly identified. Relative perturbations are bounded and do not imply probability. See [scenario comparison](scenario-comparison.md).

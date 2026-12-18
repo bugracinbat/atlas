@@ -61,3 +61,5 @@ The pure domain functions `parseSimulationDraft`, `validateSimulationInput`, `ru
 Unit tests cover the closed-form fixture, discounting, zero and negative cash flow, unit compatibility, payback, numeric bounds, antimeridian geometry, output finiteness, snapshot isolation and JSON replay. Desktop/mobile regressions verify explicit-run semantics, validation, JSON capture, corridor sourcing, gas units and deletion. The accessible table presents the complete data behind the chart. Floating-point values retain computational precision in JSON; UI values are rounded for display.
 
 When changing model equations, input semantics, output definitions or timing, bump the model version and add a regression fixture. Scenario comparison and sensitivity analysis are scheduled for Phase 9.
+
+Phase 9 consumes a completed run for explicitly captured comparisons and bounded sensitivity; it does not modify the economic model version. See [scenario comparison](scenario-comparison.md).

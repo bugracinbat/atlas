@@ -29,3 +29,5 @@ Phase 6 introduces seven source-documented transportation features, including a 
 Phase 7 adds session-scoped hypothetical corridors, direct cross-renderer waypoint picking, explicit draft/save semantics and optional typed capacity/utilization assumptions. Phase 8 will focus on versioned reproducible simulation.
 
 Phase 8 adds deterministic, versioned single-corridor operating cash-flow calculations, explicit compatible units and inputs, last-run isolation, cumulative cash-flow visualization and JSON export. Phase 9 will focus on baseline/scenario comparison and sensitivity analysis.
+
+Phase 9 adds session-scoped baseline capture, three alternative scenarios with compatible basis, deterministic presets, one-at-a-time sensitivity and versioned comparison exports. Phase 10 will focus on temporal intelligence.
