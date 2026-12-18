@@ -1,6 +1,6 @@
 # Documentation index
 
-Start with [the flagship walkthrough](flagship-demo.md), [technical case study](case-study.md), and [release checklist](release-checklist.md).
+Start with [the public showcase](showcase.md), [the flagship walkthrough](flagship-demo.md), [technical case study](case-study.md), and [release checklist](release-checklist.md).
 
 ## Documentation
 

@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased — Public portfolio deployment
+## Unreleased — Public portfolio deployment and showcase
 - Isolated static Next.js export, project-path asset support and session-only demo without storage requests.
 - Desktop/mobile static browser tests and GitHub Pages deployment workflow.
+- Verified live demo, social preview, public Open Graph metadata and a 30-second captioned walkthrough captured from the real static production build.
 
 ## 1.0.0 — Flagship demo and release preparation
 - Guided, reproducible fictional Caspian corridor experiment spanning map, timeline, network resilience and economics.
