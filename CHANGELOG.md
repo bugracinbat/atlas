@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0 — Workspace persistence
+- Optional local SQLite repository, transactional migration, typed CRUD API, browser-session ownership and revision checks.
+- Versioned input-only snapshots capture and restore committed corridors, schedules, imports, filters, last simulation and comparison.
+- Explicit workspace save/load/update/delete controls, disabled offline storage state, integration tests and local Docker configuration.
+
 ## 0.11.0 — Network analytics
 - Exact-vertex weighted multigraph, connected components, reachability, cycle rank, structural bridge count and degree centrality.
 - Dijkstra schematic paths, non-pickable shared renderer highlight and reversible hypothetical corridor omission.

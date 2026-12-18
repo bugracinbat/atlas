@@ -1,0 +1,11 @@
+services:
+  atlas:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      ATLAS_DB_PATH: /data/workspaces.sqlite
+    volumes:
+      - atlas-data:/data
+volumes:
+  atlas-data:

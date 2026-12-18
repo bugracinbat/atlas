@@ -4,22 +4,23 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 11 — v0.11.0: schematic network analytics, weighted graph paths, hypothetical connectivity experiments, temporal intelligence and scenario comparison. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 12 — v0.12.0: optional durable saved workspaces, versioned snapshot validation, local backend API and schematic network analytics. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
-![ATLAS desktop workspace showing network analytics and the schematic path overlay](docs/screenshots/desktop.webp)
+![ATLAS desktop workspace showing saved workspaces and geospatial analysis](docs/screenshots/desktop.webp)
 
-[View the mobile network workbench](docs/screenshots/mobile.webp). [View the expanded analytics panel](docs/screenshots/network-analytics.webp). [View the hypothetical connectivity experiment](docs/screenshots/network-experiment.webp). Screenshots show the Phase 11 production build. [Phase 10 lifecycle ledger](docs/screenshots/temporal-records.webp).
+[View the mobile saved workspace panel](docs/screenshots/mobile.webp). Screenshots show the Phase 12 production build. [Network analytics](docs/screenshots/network-analytics.webp) · [Hypothetical experiment](docs/screenshots/network-experiment.webp) · [Lifecycle ledger](docs/screenshots/temporal-records.webp).
 
 ## Explore the workspace
 
+- Explicitly save, load, update or delete committed workspaces using optional local SQLite storage. Configure `ATLAS_DB_PATH` to enable the backend.
 - Rotate the 3D globe with mouse drag, touch or arrow keys; zoom via wheel, pinch or labeled controls. Select a hub to focus the camera.
 - Switch to the 2D regional Mercator map. If WebGL is unavailable or context is lost, a 2D orthographic globe remains usable.
 - Enable or disable illustrative energy, rail, maritime, hub and boundary layers.
 - Search the infrastructure asset catalog, inspect reference hubs and select hypothetical or imported features.
 - Import a bounded GeoJSON FeatureCollection of points and lines, inspect declared provenance and approximate surface length, and filter by layer/evidence status.
-- Download the fictional example dataset from the catalog to try an import. Local imports are temporary, atomic and never treated as independently verified.
+- Download the fictional example dataset from the catalog to try an import. Local imports are atomic, remain in memory until explicitly saved, and are never treated as independently verified.
 - Capture comparable simulation runs, overlay cumulative cash flows, compare metrics and assumptions, and evaluate bounded one-at-a-time NPV sensitivity with versioned JSON export.
 - Run a deterministic single-corridor economic model with explicit capacity, cost, fee, discount-rate and horizon assumptions, currency/volume units, cash-flow chart, annual table and downloadable versioned results.
 - Create, preview, edit and delete local hypothetical corridors using geographic map picking, reference cities or manual coordinate input; add optional typed assumptions.
@@ -35,14 +36,14 @@ Both renderers use bundled Natural Earth country data rather than a remote basem
 
 ## Quick start
 
-Requirements: Node.js 24 (see `.nvmrc`; Node.js 22+ is supported), npm.
+Requirements: Node.js 24 (see `.nvmrc`), npm. Optional persistence requires native `node:sqlite` (Node 22.13+).
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. To enable persistent workspaces locally, run `ATLAS_DB_PATH=.atlas/workspaces.sqlite npm run dev -- --hostname 127.0.0.1` or `docker compose up --build`. Without this variable, the offline workspace stays available and storage controls are disabled. Never expose the unauthenticated persistence server publicly.
 
 ```sh
 npm run check                 # ESLint, TypeScript, unit tests, production build
@@ -58,6 +59,9 @@ The E2E suite starts the production server; build first. If Chromium is already 
 flowchart LR
   A[Next.js App Router] --> W[Client workspace]
   W --> U[Reusable controls and design tokens]
+  W --> Q[Workspace snapshot contract]
+  Q --> API[Next.js workspace API]
+  API --> DB[SQLite repository]
   W --> Y[Temporal eligibility and schedules]
   Y --> M
   Y --> G[Derived graph and pure algorithms]
@@ -92,7 +96,7 @@ flowchart LR
 | Quality | ESLint, strict TypeScript, Vitest, Playwright, axe-core |
 | CI | GitHub Actions: quality and browser jobs |
 
-No backend, authentication, spatial database, live infrastructure feed, measured 3D terrain, satellite imagery, or persisted scenarios exist yet. These are future milestones, not claims about the current build.
+Optional local SQLite persistence and browser-session isolation are available. Account authentication, production multi-tenant storage, PostgreSQL/PostGIS, live infrastructure feeds, measured terrain and satellite imagery remain future milestones.
 
 ## Documentation
 
@@ -103,6 +107,8 @@ No backend, authentication, spatial database, live infrastructure feed, measured
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Workspace persistence](docs/workspace-persistence.md) | Snapshot schema, API, migrations, setup and security boundaries |
+| [ADR 0013](docs/adr/0013-local-workspace-persistence.md) | Local-first repository and adapter trade-offs |
 | [Network analytics](docs/network-analytics.md) | Graph construction, algorithms, experiment and map overlay |
 | [ADR 0012](docs/adr/0012-schematic-network-graph.md) | Schematic graph and provenance boundaries |
 | [Temporal intelligence](docs/temporal-intelligence.md) | Evidence-year ledger, fictional schedules, playback and provenance |

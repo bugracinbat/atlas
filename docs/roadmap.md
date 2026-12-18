@@ -35,3 +35,5 @@ Phase 9 adds session-scoped baseline capture, three alternative scenarios with c
 Phase 10 adds annual dated-observation filtering, frozen snapshot versus explicit hypothetical timelines, bounded lifecycle schedules and optional playback across both renderers. Phase 11 will focus on graph connectivity and network analytics.
 
 Phase 11 adds exact-vertex weighted multigraph analysis, connected components, degree, bridge/cycle counts, Dijkstra paths and hypothetical connectivity experiments, synchronized with filters and both renderers. Phase 12 will focus on persistence and backend infrastructure.
+
+Phase 12 implements optional local SQLite persistence, a versioned workspace contract, typed CRUD API, scoped anonymous records and optimistic revisions. PostgreSQL/PostGIS and production authentication remain future enhancements. Phase 13 will focus on performance and reliability.

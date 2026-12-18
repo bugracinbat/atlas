@@ -1,6 +1,6 @@
 {
   "name": "atlas",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Global infrastructure and economic scenario simulator",
   "scripts": {
     "dev": "next dev",
@@ -40,6 +40,6 @@
   },
   "private": true,
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.13.0"
   }
 }

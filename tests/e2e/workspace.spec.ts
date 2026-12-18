@@ -387,15 +387,15 @@ test("scenario comparison captures only completed runs, compares assumptions and
   await page.goto("/");
   const sim=page.getByRole("region",{name:"Economic simulation",exact:true});
   const panel=page.getByRole("region",{name:"Scenario comparison",exact:true});
-  await expect(panel.getByText("3 scenarios · session only",{exact:true})).toBeVisible();
+  await expect(panel.getByText("3 scenarios · changes local until saved",{exact:true})).toBeVisible();
   await panel.getByRole("button",{name:"Replace baseline & clear alternatives"}).click();
-  await expect(panel.getByText("1 scenario · session only",{exact:true})).toBeVisible();
+  await expect(panel.getByText("1 scenario · changes local until saved",{exact:true})).toBeVisible();
   await sim.getByLabel("Service fee",{exact:true}).fill("50");
   await expect(panel.getByText(/Capture uses the last completed run/)).toBeVisible();
   await sim.getByRole("button",{name:"Run simulation"}).click();
   await panel.getByLabel("Alternative name").fill("Higher fee");
   await panel.getByRole("button",{name:"Capture alternative"}).click();
-  await expect(panel.getByText("2 scenarios · session only",{exact:true})).toBeVisible();
+  await expect(panel.getByText("2 scenarios · changes local until saved",{exact:true})).toBeVisible();
   const table=panel.getByRole("region",{name:"Scenario metrics table"}).getByRole("table");
   await expect(table.getByRole("columnheader",{name:"Higher fee"})).toBeVisible();
   await expect(table.getByRole("row",{name:/Service fee/})).toContainText("$50/tonne");
@@ -403,7 +403,7 @@ test("scenario comparison captures only completed runs, compares assumptions and
   await expect(panel.getByText("±30% relative change",{exact:true})).toBeVisible();
   await panel.getByRole("button",{name:"Add optimistic"}).click();
   await panel.getByRole("button",{name:"Add pessimistic"}).click();
-  await expect(panel.getByText("4 scenarios · session only",{exact:true})).toBeVisible();
+  await expect(panel.getByText("4 scenarios · changes local until saved",{exact:true})).toBeVisible();
   await expect(panel.getByRole("button",{name:"Capture alternative"})).toBeDisabled();
   await panel.getByText("View sensitivity values",{exact:true}).click();
   await expect(panel.getByRole("region",{name:"Sensitivity results table"}).getByRole("row")).toHaveCount(8);
@@ -420,7 +420,7 @@ test("scenario comparison captures only completed runs, compares assumptions and
   expect(exported.sensitivityPercent).toBe(30);
   expect(exported.sensitivity).toHaveLength(7);
   await panel.getByRole("button",{name:"Remove Higher fee"}).click();
-  await expect(panel.getByText("3 scenarios · session only",{exact:true})).toBeVisible();
+  await expect(panel.getByText("3 scenarios · changes local until saved",{exact:true})).toBeVisible();
 });
 
 test("comparison blocks incompatible horizon and preserves captured snapshots until explicit replacement",async({page})=>{
@@ -434,7 +434,7 @@ test("comparison blocks incompatible horizon and preserves captured snapshots un
   await expect(panel.getByText(/20-year common horizon/)).toBeVisible();
   await panel.getByRole("button",{name:"Replace baseline & clear alternatives"}).click();
   await expect(panel.getByText(/10-year common horizon/)).toBeVisible();
-  await expect(panel.getByText("1 scenario · session only",{exact:true})).toBeVisible();
+  await expect(panel.getByText("1 scenario · changes local until saved",{exact:true})).toBeVisible();
   await sim.getByLabel("Discount rate",{exact:true}).fill("12");
   await sim.getByRole("button",{name:"Run simulation"}).click();
   await panel.getByLabel("Alternative name").fill("Higher discount");
@@ -443,7 +443,7 @@ test("comparison blocks incompatible horizon and preserves captured snapshots un
   await panel.getByLabel("Alternative name").fill("Higher discount");
   await panel.getByRole("button",{name:"Capture alternative"}).click();
   await expect(panel.getByRole("alert")).toContainText("unique");
-  await expect(panel.getByText("2 scenarios · session only",{exact:true})).toBeVisible();
+  await expect(panel.getByText("2 scenarios · changes local until saved",{exact:true})).toBeVisible();
 });
 
 test("temporal evidence and future schedules synchronize across renderers without changing source status",async({page})=>{
@@ -565,4 +565,40 @@ test("network graph scope, degree table and evidence restrictions update without
   await expect(panel.getByLabel("Path origin")).toContainText("Istanbul");
   await page.getByRole("switch",{name:"Rail",exact:true}).click();
   await expect(panel.getByLabel("Path result")).not.toContainText("7 schematic segments");
+});
+
+test("saved workspace restores committed corridors, timeline, last run and comparisons across refresh",async({page})=>{
+  await page.goto("/");
+  const library=page.getByRole("region",{name:"Saved workspaces"});
+  await expect(library.getByText("Local workspace storage ready.")).toBeVisible();
+  const editor=page.getByRole("region",{name:"Corridor editor",exact:true});
+  await editor.getByRole("button",{name:"New corridor"}).click();
+  await editor.getByLabel("Corridor name").fill("Persisted corridor");
+  await editor.getByLabel("Reference city").selectOption("baku");await editor.getByRole("button",{name:"Add city"}).click();
+  await editor.getByLabel("Reference city").selectOption("aktau");await editor.getByRole("button",{name:"Add city"}).click();
+  await editor.getByRole("button",{name:"Save corridor",exact:true}).click();
+  const timeline=page.getByRole("region",{name:"Temporal intelligence"});
+  await timeline.getByRole("button",{name:"Hypothetical future"}).click();
+  await timeline.getByRole("slider",{name:"Scenario year"}).focus();await timeline.getByRole("slider",{name:"Scenario year"}).press("End");
+  await timeline.getByText("Timeline records and hypothetical schedules").click();await timeline.getByRole("button",{name:"Save hypothetical schedule"}).click();
+  const sim=page.getByRole("region",{name:"Economic simulation"});
+  await sim.getByLabel("Service fee",{exact:true}).fill("55");await sim.getByRole("button",{name:"Run simulation"}).click();
+  const comparison=page.getByRole("region",{name:"Scenario comparison"});
+  await comparison.getByRole("button",{name:"Replace baseline & clear alternatives"}).click();
+  await comparison.getByRole("button",{name:"Add optimistic"}).click();
+  await library.getByLabel("Workspace name").fill("Caspian saved model");await library.getByRole("button",{name:"Save new workspace"}).click();
+  await expect(library.getByText("Saved Caspian saved model · revision 1.")).toBeVisible();
+  await page.reload();await expect(library.getByText("Local workspace storage ready.")).toBeVisible();
+  await library.getByLabel("Saved workspace").selectOption({label:"Caspian saved model · r1"});
+  await library.getByRole("button",{name:"Load workspace"}).click();
+  await expect(library.getByText("Loaded Caspian saved model · revision 1.")).toBeVisible();
+  await expect(editor.getByRole("button",{name:/Persisted corridor Rail/})).toBeVisible();
+  await expect(timeline.getByRole("slider",{name:"Scenario year"})).toHaveValue("2040");
+  await expect(sim.getByLabel("Service fee",{exact:true})).toHaveValue("55");
+  await expect(comparison.getByText("2 scenarios · changes local until saved",{exact:true})).toBeVisible();
+  await library.getByRole("button",{name:"Update saved workspace"}).click();
+  await expect(library.getByText("Saved Caspian saved model · revision 2.")).toBeVisible();
+  await library.getByRole("button",{name:"Delete workspace"}).click();await library.getByRole("button",{name:"Confirm deletion"}).click();
+  await expect(library.getByText("Deleted Caspian saved model. Current work remains in memory.")).toBeVisible();
+  await expect(editor.getByRole("button",{name:/Persisted corridor Rail/})).toBeVisible();
 });

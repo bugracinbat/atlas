@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.atlas
+*.sqlite*
+.env*
+test-results
+playwright-report
+coverage

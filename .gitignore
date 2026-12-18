@@ -10,3 +10,7 @@ test-results/
 !.env.example
 next-env.d.ts
 .DS_Store
+.atlas/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

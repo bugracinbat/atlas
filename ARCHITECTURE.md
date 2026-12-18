@@ -3,7 +3,7 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 11 boundaries
+## Phase 12 boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
@@ -18,6 +18,10 @@ ATLAS separates an interactive geographic workspace from domain modeling, scenar
 | `src/domain/countries.ts` | Dated WDI provider, indicator values, bins and comparison | No framework |
 | `src/geospatial/countries.ts` | Numeric country IDs, centroids and spherical containment | D3, TopoJSON |
 | `src/components/country-intelligence.tsx` | Country chooser, profiles, map indicator and comparison | React, domain |
+| `src/domain/workspace.ts` | Versioned canonical saved snapshot, settings and analysis inputs | Pure domain |
+| `src/server/workspace-repository.ts` | Repository interface, SQLite migration and transactional CRUD | Node SQLite |
+| `src/server/workspace-http.ts` | HTTP validation, session isolation, response contract | Repository |
+| `src/components/workspace-library.tsx` | Explicit workspace save, load, revision and deletion controls | React, API |
 | `src/domain/network.ts` | Exact vertex multigraph, connectivity, degree, bridges, weighted paths and hypothetical omission | Asset domain |
 | `src/components/network-analytics.tsx` | Graph metrics, path controls and reversible experiment | React, domain |
 | `src/domain/temporal.ts` | Pure annual evidence eligibility, validated scenario milestones and stage metadata | Domain asset types |
@@ -100,3 +104,7 @@ The workspace owns mode, selected year and local schedules. The pure domain comp
 ## Network analytics
 
 A pure graph is derived from the committed visible line assets after temporal and existing layer filters. The workspace owns scope, evidence, endpoints, omission and overlay preference. Graph traversal and path results are memoized; hypothetical omission uses a detached adjacency while retaining baseline vertices. Both renderers consume a separate list of exact traversed segments, excluded from picking and asset counts. See [ADR 0012](docs/adr/0012-schematic-network-graph.md).
+
+## Persistence
+
+Phase 12 adds optional local Node-runtime route handlers and a durable SQLite repository. Committed inputs are canonicalized at save and restore; ephemeral state and derived output are not stored. Browser-session ownership and revision checks isolate records and reject stale mutations. No database is opened unless ATLAS_DB_PATH is set. See [ADR 0013](docs/adr/0013-local-workspace-persistence.md).

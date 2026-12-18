@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useImperativeHandle,useRef,useState,type Ref } from "react";
 import { Activity, Calculator, Download, Play } from "lucide-react";
 import { billingUnit,defaultDraft,exampleSource,exportSimulation,MODEL_VERSION,parseSimulationDraft,runSimulation,snapshotMatches,sourceFromCorridor,type SimulationDraft,type SimulationResult } from "@/src/domain/simulation";
 import type { CapacityUnit,Corridor } from "@/src/domain/corridors";
-import { ScenarioComparison } from "./scenario-comparison";
+import { ScenarioComparison,type ComparisonHandle } from "./scenario-comparison";
+import type {SavedAnalysis} from "@/src/domain/workspace";
 import { SectionHeading,StatusBadge } from "./ui";
 
 const number=(value:number,max=2)=>new Intl.NumberFormat("en-US",{maximumFractionDigits:max}).format(value===0?0:value);
@@ -29,12 +30,15 @@ function CashFlow({result}:{result:SimulationResult}){
     <details className="sim-table-wrap"><summary>View annual cash flow table ({values.length} years)</summary><div className="sim-table-scroll"><table><caption className="visually-hidden">Annual modeled cash flows in USD million</caption><thead><tr><th scope="col">Year</th><th scope="col">Net</th><th scope="col">Discounted</th><th scope="col">Cumulative</th></tr></thead><tbody>{values.map(row=><tr key={row.year}><th scope="row">{row.year}</th><td>{money(row.netCashFlow)}</td><td>{money(row.discountedCashFlow)}</td><td>{money(row.cumulativeCashFlow)}</td></tr>)}</tbody></table></div></details>
   </figure>;
 }
-export function SimulationWorkbench({corridors}:{corridors:readonly Corridor[]}){
-  const [sourceId,setSourceId]=useState(exampleSource.id);
-  const [unit,setUnit]=useState<CapacityUnit>("Mt/year");
-  const [draft,setDraft]=useState<SimulationDraft>({...defaultDraft});
-  const [result,setResult]=useState<SimulationResult>(initialResult);
+export type AnalysisHandle={snapshot:()=>SavedAnalysis};
+export function SimulationWorkbench({corridors,initial,ref}:{corridors:readonly Corridor[];initial?:SavedAnalysis;ref?:Ref<AnalysisHandle>}){
+  const comparisonRef=useRef<ComparisonHandle>(null);
+  const [sourceId,setSourceId]=useState(initial?.lastRun.source.id??exampleSource.id);
+  const [unit,setUnit]=useState<CapacityUnit>(initial?.lastRun.unit??"Mt/year");
+  const [draft,setDraft]=useState<SimulationDraft>(()=>initial?Object.fromEntries(Object.keys(defaultDraft).map(key=>[key,String(initial.lastRun[key as keyof SimulationDraft])])) as SimulationDraft:{...defaultDraft});
+  const [result,setResult]=useState<SimulationResult>(()=>initial?runSimulation(initial.lastRun):initialResult());
   const [error,setError]=useState("");
+  useImperativeHandle(ref,()=>({snapshot:()=>{if(!comparisonRef.current)throw new Error("Analysis not ready.");return {modelVersion:MODEL_VERSION,lastRun:result.inputs,...comparisonRef.current.snapshot()};}}),[result]);
   const corridor=corridors.find(item=>item.id===sourceId);
   const source=sourceId===exampleSource.id?exampleSource:corridor?sourceFromCorridor(corridor):null;
   let current=null,validity="";
@@ -93,5 +97,5 @@ export function SimulationWorkbench({corridors}:{corridors:readonly Corridor[]})
         <p className="sim-note">Results are a single-corridor arithmetic model. Positive cash flow does not demonstrate feasibility, profitability in practice or economic benefit.</p>
       </div>
     </div>
-  </section><ScenarioComparison lastRun={result} stale={stale}/></>;
+  </section><ScenarioComparison ref={comparisonRef} initial={initial} lastRun={result} stale={stale}/></>;
 }

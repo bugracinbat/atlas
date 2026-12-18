@@ -11,9 +11,11 @@ const descriptions:Record<TemporalMode,string>={
   evidence:"Show only curated observations dated through the selected year, plus geographic references. Not a historical inventory.",
   scenario:"Freeze documented observations at the 2026 snapshot and reveal fictional schedules by year. No future facts are inferred.",
 };
-function ScheduleEditor({asset,schedule,onSave,onClear}:{asset:Asset;schedule:Schedule|undefined;onSave:(id:string,schedule:Schedule)=>void;onClear:(id:string)=>void}){
+function ScheduleEditor({asset,schedule,onSave,onClear,resetToken}:{resetToken:number;asset:Asset;schedule:Schedule|undefined;onSave:(id:string,schedule:Schedule)=>void;onClear:(id:string)=>void}){
   const [draft,setDraft]=useState({planned:String(schedule?.planned??2027),construction:String(schedule?.construction??2030),operation:String(schedule?.operation??2035)});
   const [error,setError]=useState("");
+  const [lastReset,setLastReset]=useState(resetToken);
+  if(lastReset!==resetToken){setLastReset(resetToken);setDraft({planned:String(schedule?.planned??2027),construction:String(schedule?.construction??2030),operation:String(schedule?.operation??2035)});setError("");}
   return <form className="temporal-editor" onSubmit={event=>{event.preventDefault();try{const parsed=validateSchedule({planned:Number(draft.planned),construction:Number(draft.construction),operation:Number(draft.operation)});onSave(asset.id,parsed);setError("");}catch(e){setError(e instanceof Error?e.message:"Invalid schedule.");}}}>
     <p>Assign fictional milestones to {asset.name}. Dates change only the scenario map, not economic results.</p>
     <div className="temporal-fields">{(["planned","construction","operation"] as const).map(field=><label key={field}>{field==="planned"?"Planning year":field==="construction"?"Construction year":"Operation year"}<input type="number" min="2026" max="2040" step="1" required value={draft[field]} onChange={e=>setDraft(current=>({...current,[field]:e.target.value}))}/></label>)}</div>
@@ -21,9 +23,11 @@ function ScheduleEditor({asset,schedule,onSave,onClear}:{asset:Asset;schedule:Sc
     {error&&<p role="alert" className="model-error">{error}</p>}
   </form>;
 }
-export function TemporalExplorer({mode,year,assets,visible,selected,schedules,onMode,onYear,onSchedule,onClearSchedule,onSelect}:{mode:TemporalMode;year:number;assets:readonly Asset[];visible:readonly Asset[];selected:Asset;schedules:Schedules;onMode:(mode:TemporalMode)=>void;onYear:(year:number)=>void;onSchedule:(id:string,schedule:Schedule)=>void;onClearSchedule:(id:string)=>void;onSelect:(asset:Asset)=>void}){
+export function TemporalExplorer({mode,year,assets,visible,selected,schedules,onMode,onYear,onSchedule,onClearSchedule,onSelect,resetToken=0}:{resetToken?:number;mode:TemporalMode;year:number;assets:readonly Asset[];visible:readonly Asset[];selected:Asset;schedules:Schedules;onMode:(mode:TemporalMode)=>void;onYear:(year:number)=>void;onSchedule:(id:string,schedule:Schedule)=>void;onClearSchedule:(id:string)=>void;onSelect:(asset:Asset)=>void}){
   const [playing,setPlaying]=useState(false);
   const [scheduleId,setScheduleId]=useState("");
+  const [lastReset,setLastReset]=useState(resetToken);
+  if(lastReset!==resetToken){setLastReset(resetToken);setPlaying(false);setScheduleId("");}
   const {min,max}=yearBounds(mode);
   const eligible=assets.filter(asset=>temporalState(asset,mode,year,schedules).eligible);
   const selectedState=temporalState(selected,mode,year,schedules);
@@ -52,7 +56,7 @@ export function TemporalExplorer({mode,year,assets,visible,selected,schedules,on
       <details className="temporal-details"><summary>Timeline records and hypothetical schedules</summary>
         <p className="temporal-selected"><strong>{selected.name}</strong> · {stageLabels[selectedState.stage]}{selectedState.year!==null?" · "+selectedState.year:""}. {selectedState.description}</p>
         <div className="temporal-records" tabIndex={0} role="region" aria-label="Scrollable temporal records"><table><caption>Lifecycle records · {year}</caption><thead><tr><th scope="col">Asset</th><th scope="col">Observation / assumed stage</th><th scope="col">Year</th><th scope="col">Map</th></tr></thead><tbody>{records.map(({asset,state})=><tr key={asset.id}><th scope="row"><button type="button" className="text-button" onClick={()=>onSelect(asset)}>{asset.name}</button></th><td className={state.stage.startsWith("hypothetical")?"temporal-fiction":""}>{stageLabels[state.stage]}</td><td>{state.year??"—"}</td><td>{visible.some(item=>item.id===asset.id)?"Visible":state.eligible?"Layer hidden":"Time filtered"}</td></tr>)}</tbody></table></div>
-        {editorAsset&&<div className="temporal-config"><label>Saved corridor<select value={editorAsset.id} onChange={e=>setScheduleId(e.target.value)}>{authorable.map(asset=><option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label><ScheduleEditor key={editorAsset.id} asset={editorAsset} schedule={schedules[editorAsset.id]} onSave={onSchedule} onClear={onClearSchedule}/></div>}
+        {editorAsset&&<div className="temporal-config"><label>Saved corridor<select value={editorAsset.id} onChange={e=>setScheduleId(e.target.value)}>{authorable.map(asset=><option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label><ScheduleEditor key={editorAsset.id} resetToken={resetToken} asset={editorAsset} schedule={schedules[editorAsset.id]} onSave={onSchedule} onClear={onClearSchedule}/></div>}
       </details>
     </div>
   </section>;

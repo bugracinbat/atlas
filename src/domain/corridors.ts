@@ -46,7 +46,7 @@ export function validateCorridor(draft:CorridorDraft,id:string):Corridor{
   return {id,name,category:draft.category,waypoints,assumptions,notes};
 }
 export function corridorAsset(corridor:Corridor):Asset{
-  return {id:corridor.id,name:corridor.name,category:corridor.category,geometry:{type:"LineString",coordinates:corridor.waypoints},status:"hypothetical",declaredStatus:"hypothetical",country:null,source:{kind:"scenario",label:"User-created hypothetical corridor (session only)",url:null}};
+  return {id:corridor.id,name:corridor.name,category:corridor.category,geometry:{type:"LineString",coordinates:corridor.waypoints},status:"hypothetical",declaredStatus:"hypothetical",country:null,source:{kind:"scenario",label:"User-created hypothetical corridor",url:null}};
 }
 /** Preview geometry has a separate ID namespace and is never added to the persistent catalog. */
 export function corridorPreview(draft:CorridorDraft|null):Asset[]{

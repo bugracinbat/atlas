@@ -59,3 +59,7 @@ The timeline groups explicit modes, bounded year slider, stepped navigation and 
 ## Network analytics
 
 The workbench uses compact graph metrics, labeled scope/evidence and endpoint selectors, an expandable accessible degree table and a baseline/experiment comparison. Cyan dashed path highlighting traces only selected segments; it is non-pickable and independent of provenance colors. The map label identifies the analytical overlay, and the result is also available as a text sequence.
+
+## Saved workspaces
+
+Explicit name, save-new, update, select, load and confirmed delete actions sit above the timeline. Status and error text distinguish disabled local storage, successful save with revision, stale-write conflicts and current active record. Loading replaces committed state and clears drafts; no automatic write occurs.
