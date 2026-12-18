@@ -51,3 +51,6 @@ Country mode uses raycast intersection with the unit sphere then spherical conta
 
 ## Energy styling
 The shared asset-style registry distinguishes sourced operational schematics (green solid), sourced planned schematics (blue dashed), hypothetical and unverified assets. WebGL reuses per-style materials and disposes them with the engine; Canvas uses the corresponding line dashes and color. All filters are applied upstream of rendering.
+
+
+Both renderers receive the same filtered transport list. Regional port references and corridor lines are schematic and do not support navigation or surveyed distance estimates.

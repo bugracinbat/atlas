@@ -4,13 +4,13 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 5 — v0.5.0: source-documented energy corridors, commodity and lifecycle filtering, sourced capacity inspection, country intelligence and transparent hypothetical scenarios. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 6 — v0.6.0: documented rail, ferry and port references; mode and lifecycle filters; sourced energy corridors, country intelligence and transparent hypothetical scenarios. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
-![ATLAS desktop workspace showing schematic energy network and feature inspector](docs/screenshots/desktop.webp)
+![ATLAS desktop workspace showing documented transportation network and feature inspector](docs/screenshots/desktop.webp)
 
-[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the Phase 5 production build with the energy layer enabled and TANAP selected.
+[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the Phase 6 production build with documented transport enabled and the Baku–Tbilisi–Kars railway selected.
 
 ## Explore the foundation
 
@@ -20,13 +20,14 @@ ATLAS is an open-development global infrastructure and economic scenario explore
 - Search the infrastructure asset catalog, inspect reference hubs and select hypothetical or imported features.
 - Import a bounded GeoJSON FeatureCollection of points and lines, inspect declared provenance and approximate surface length, and filter by layer/evidence status.
 - Download the fictional example dataset from the catalog to try an import. Local imports are temporary, atomic and never treated as independently verified.
+- Explore seven source-documented transport references with mode and lifecycle filtering, regional geometry and dated source inspection.
 - Explore seven source-documented energy features, with commodity and lifecycle filters, schematic routes, dated capacity and explicit provenance.
 - Explore country profiles with dated World Bank indicators across nine corridor-region countries; compare countries and visualize four thematic overlays. Switch map picking between countries and assets. Missing observations remain explicit.
 - Adjust annual capacity and utilization, apply the inputs and see calculated throughput and unused capacity.
 - Select an illustrative scenario year; it labels the scenario and does not change the model.
 - Collapse the layer and scenario panels; use the same workflow on mobile.
 
-Both renderers use bundled Natural Earth country data rather than a remote basemap service. The 3D globe is a shaded sphere with a generated cartographic texture, not satellite imagery or terrain elevation. Illustrative connections are hypothetical; curated energy connections represent broad documented corridors, not surveyed alignments. Imported claims are marked unverified unless explicitly hypothetical. No account, API key or paid map service is required.
+Both renderers use bundled Natural Earth country data rather than a remote basemap service. The 3D globe is a shaded sphere with a generated cartographic texture, not satellite imagery or terrain elevation. Illustrative connections are hypothetical; curated energy and transportation connections represent broad documented corridors, not surveyed alignments. Imported claims are marked unverified unless explicitly hypothetical. No account, API key or paid map service is required.
 
 ## Quick start
 
@@ -56,6 +57,8 @@ flowchart LR
   W --> M[WebGL globe / Canvas fallback]
   W --> S[Pure scenario domain]
   W --> C[Validated asset catalog]
+  W --> T[Transportation explorer]
+  T --> C
   W --> E[Energy network explorer]
   E --> C
   W --> I[Country intelligence]
@@ -87,6 +90,8 @@ No backend, authentication, spatial database, live infrastructure feed, measured
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Transportation network specification](docs/transportation-networks.md) | Rail, ferry and port evidence, filters, capacity semantics and sources |
+| [ADR 0007](docs/adr/0007-transport-evidence.md) | Curated transport trust boundaries |
 | [Energy network specification](docs/energy-networks.md) | Dated public-source records, filtering, capacity and schematic geometry |
 | [ADR 0006](docs/adr/0006-energy-evidence.md) | Curated evidence and capacity trust boundaries |
 | [Country intelligence](docs/country-intelligence.md) | WDI sources, units, coverage, comparison and overlay semantics |
@@ -117,6 +122,6 @@ See the roadmap for future geospatial, simulation, and backend features. Actual 
 
 ## Data notice
 
-Natural Earth public-domain geographic data is distributed by the world-atlas package. Country boundaries are generalized for visualization and do not communicate a political position. Reference hub coordinates are approximate illustrative points. Illustrative routes are not verified existing or planned assets; curated energy facts are dated public-source observations with schematic geography; imported claims and source metadata are explicitly unverified. Country indicators are attributed to World Bank WDI, CC BY 4.0, with explicit dates and source links. See [data methodology](docs/data-methodology.md) for details.
+Natural Earth public-domain geographic data is distributed by the world-atlas package. Country boundaries are generalized for visualization and do not communicate a political position. Reference hub coordinates are approximate illustrative points. Illustrative routes are not verified existing or planned assets; curated energy and transportation facts are dated public-source observations with schematic geography; imported claims and source metadata are explicitly unverified. Country indicators are attributed to World Bank WDI, CC BY 4.0, with explicit dates and source links. See [data methodology](docs/data-methodology.md) for details.
 
 A project software license has not been selected; rights in third-party packages and data remain governed by their respective terms.

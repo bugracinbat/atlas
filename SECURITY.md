@@ -6,3 +6,6 @@ Report vulnerabilities privately to the repository owner via GitHub's private vu
 Country indicator data is bundled; source links are fixed HTTPS attribution destinations, not runtime ingestion targets. No external provider credentials or user-location data is required. Missing observations remain explicit.
 
 Curated energy source URLs are fixed attribution links. GeoJSON imports cannot create curated status or trusted energy metadata; unfamiliar properties are ignored. The dataset contains only broad regional schematics and dated public observations, no sensitive facility coordinates or operational telemetry.
+
+
+Transportation sources are fixed public attribution links. Imports cannot forge trusted transport metadata. Geometry is broad and schematic; no schedules, operational telemetry, or facility-level precision are provided.

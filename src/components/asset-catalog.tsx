@@ -2,6 +2,7 @@
 import { useRef,useState } from "react";
 import { Database, Download, MapPin, Route, Search, Trash2, Upload } from "lucide-react";
 import { assetAnchor, assetLengthKm, categoryLabels, evidenceLabels, filterAssets, IMPORT_LIMITS, parseGeoJson, type Asset, type StatusFilter } from "@/src/domain/assets";
+import { transportCapacityLabel,transportLifecycleLabels } from "@/src/domain/transport";
 import { capacityLabel,energyStatus,energyStatusLabels } from "@/src/domain/energy";
 import { SectionHeading } from "./ui";
 
@@ -55,11 +56,11 @@ export function AssetCatalog({assets,visible,selected,filter,onFilter,onSelect,o
         {!visibleIds.has(selected.id)&&<p className="asset-notice">Hidden on map by current layer or status filters.</p>}
         <dl><div><dt>Category</dt><dd>{categoryLabels[selected.category]}</dd></div><div><dt>Geometry</dt><dd>{selected.geometry.type}</dd></div>
           {selected.declaredStatus&&<div><dt>Declared lifecycle</dt><dd>{selected.declaredStatus}</dd></div>}
-          {!selected.energy&&<div><dt>{selected.geometry.type==="Point"?"Coordinates":"Midpoint"}</dt><dd className="mono-value">{anchor!.map(value=>value.toFixed(4)).join(", ")}</dd></div>}
-          {length!==null&&!selected.energy&&<div><dt>Approx. surface length</dt><dd className="mono-value">{length.toLocaleString("en-US",{maximumFractionDigits:1})} km</dd></div>}
+          {!selected.energy&&!selected.transport&&<div><dt>{selected.geometry.type==="Point"?"Coordinates":"Midpoint"}</dt><dd className="mono-value">{anchor!.map(value=>value.toFixed(4)).join(", ")}</dd></div>}
+          {length!==null&&!selected.energy&&!selected.transport&&<div><dt>Approx. surface length</dt><dd className="mono-value">{length.toLocaleString("en-US",{maximumFractionDigits:1})} km</dd></div>}
           <div><dt>Source</dt><dd>{selected.source.label}</dd></div>
           {selected.source.url&&selected.source.kind!=="curated"&&<div><dt>Declared source URL</dt><dd className="source-url">{selected.source.url}</dd></div>}
-        </dl>{selected.energy&&<div className="energy-summary"><p>{energyStatusLabels[energyStatus(selected)]} · {capacityLabel(selected.energy.capacity)}</p><a className="secondary-button" href="#energy-network">View energy source and capacity details</a></div>} {selected.geometry.type==="LineString"&&!selected.energy&&<p className="asset-notice">Spherical length of supplied vertices, not surveyed infrastructure length or travel distance.</p>}
+        </dl>{selected.energy&&<div className="energy-summary"><p>{energyStatusLabels[energyStatus(selected)]} · {capacityLabel(selected.energy.capacity)}</p><a className="secondary-button" href="#energy-network">View energy source and capacity details</a></div>} {selected.transport&&<div className="energy-summary"><p>{transportLifecycleLabels[selected.transport.reportedLifecycle]} · {transportCapacityLabel(selected.transport.capacity)}</p><a className="secondary-button" href="#transport-network">View transportation source details</a></div>} {selected.geometry.type==="LineString"&&!selected.energy&&!selected.transport&&<p className="asset-notice">Spherical length of supplied vertices, not surveyed infrastructure length or travel distance.</p>}
           {selected.status==="unverified"&&<p className="asset-notice unverified-note">Imported lifecycle and source are user assertions, not independently verified.</p>}
         </>:<p className="catalog-empty">Choose a feature to inspect its source and geometry.</p>}
       </div>

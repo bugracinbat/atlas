@@ -54,3 +54,6 @@ Use the spherical great-circle distance with a mean Earth radius of 6371.0088 km
 
 ## Experience and testing
 Search matches names, country, category, evidence label and source text. Layer switches and evidence filters derive the visible asset collection. The full catalog remains searchable, including hidden items, with a clear hidden notice. Selecting a visible asset focuses the globe; selected feature metadata remains available if filters hide it. The 2D map recenters on selected assets and supports point/line selection. Keyboard-accessible catalog controls provide non-pointer alternatives. Unit tests cover coordinate validation, lifecycle trust, URL safety, atomic parse limits and antimeridian length; E2E covers import, filters, renderer parity, failure preservation and clearing.
+
+
+Phase 6 extends curated assets with optional transportation metadata. See [transportation networks](transportation-networks.md); imports cannot populate this trusted contract.
