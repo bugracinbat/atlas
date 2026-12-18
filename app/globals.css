@@ -300,3 +300,45 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
  .energy-toolbar .select-field{min-width:0;flex:1 1 145px}
  .corridor-waypoints{max-height:460px}
 }
+
+/* Economic simulation workbench */
+.sim-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.sim-version{font:10px var(--mono);white-space:nowrap;color:var(--cyan-bright)}
+.sim-layout{display:grid;grid-template-columns:minmax(300px, .85fr) minmax(0,1.5fr)}
+.sim-form,.sim-results{min-width:0;padding:16px;display:grid;align-content:start;gap:12px}
+.sim-form{border-right:1px solid var(--line);background:var(--panel-deep)}
+.sim-form h3,.sim-results h3{font-size:14px;font-weight:650}
+.sim-source select,.sim-fields select{width:100%;min-width:0}
+.sim-source-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.sim-source-summary strong{font:600 15px var(--mono);color:var(--cyan-bright)}
+.sim-source-summary span,.sim-note{font-size:11px;color:var(--muted);line-height:1.5}
+.sim-reload{justify-self:start;white-space:normal;text-align:left}
+.sim-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sim-fields .select-field{min-width:0;align-content:start}
+.sim-field small{font-size:10px;color:var(--muted)}
+.sim-result-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sim-result-head p{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.sim-run-status{font-size:11px;color:var(--mint);padding:7px 9px;background:#2dd4bf0b;border:1px solid #2dd4bf33;border-radius:5px}
+.sim-stale{color:#fcd478;background:#fbbf240d;border-color:#fbbf244d}
+.sim-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sim-metric{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid var(--line);background:var(--panel-deep);border-radius:6px}
+.sim-metric span,.sim-metric small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.sim-metric strong{font:600 clamp(14px,1.45vw,21px) var(--mono);color:var(--cyan-bright);overflow-wrap:anywhere}
+.sim-chart{margin:0;padding:12px;border:1px solid var(--line);background:var(--panel-deep);border-radius:6px;min-width:0}
+.sim-chart figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--text);font-size:12px}
+.sim-chart figcaption span{display:flex;gap:6px;align-items:center}
+.sim-chart figcaption svg{color:var(--cyan-bright)}
+.sim-chart figcaption small{color:var(--muted)}
+.sim-chart>svg{width:100%;height:auto;margin:8px 0}
+.sim-chart>svg text{fill:var(--muted);font:10px var(--mono)}
+.sim-gridline{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4}
+.sim-zero{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.sim-area{fill:#22d3ee16}
+.sim-curve{stroke:var(--cyan-bright);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.sim-table-wrap summary{cursor:pointer;color:var(--cyan-bright);font-size:11px}
+.sim-table-scroll{overflow:auto;max-height:300px;margin-top:8px}
+.sim-table-scroll table{width:100%;border-collapse:collapse;font:11px var(--mono);white-space:nowrap}
+.sim-table-scroll th,.sim-table-scroll td{padding:6px;border-bottom:1px solid var(--line);text-align:right}
+.sim-table-scroll thead th{position:sticky;top:0;background:var(--panel)}
+@media(max-width:850px){.sim-layout{grid-template-columns:1fr}.sim-form{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:520px){.sim-intro,.sim-form,.sim-results{padding:11px}.sim-intro{flex-wrap:wrap}.sim-metric{padding:8px}.sim-metric strong{font-size:14px}.sim-chart{padding:9px}.sim-chart>svg text{font-size:19px}.sim-fields{gap:8px}.simulation-panel .section-heading{flex-wrap:wrap}}

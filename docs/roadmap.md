@@ -27,3 +27,5 @@ Phase 5 introduces seven source-documented energy features, schematic geography 
 Phase 6 introduces seven source-documented transportation features, including a project reported under construction, independent mode/lifecycle filters and a common schematic renderer. Phase 7 will focus on editable, validated hypothetical corridors.
 
 Phase 7 adds session-scoped hypothetical corridors, direct cross-renderer waypoint picking, explicit draft/save semantics and optional typed capacity/utilization assumptions. Phase 8 will focus on versioned reproducible simulation.
+
+Phase 8 adds deterministic, versioned single-corridor operating cash-flow calculations, explicit compatible units and inputs, last-run isolation, cumulative cash-flow visualization and JSON export. Phase 9 will focus on baseline/scenario comparison and sensitivity analysis.

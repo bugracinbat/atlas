@@ -4,13 +4,13 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 7 — v0.7.0: interactive hypothetical corridor authoring, validated geographic waypoints, optional scenario assumptions, and source-documented energy and transport exploration. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 8 — v0.8.0: versioned economic simulation, hypothetical corridor authoring, explicit model assumptions, and source-documented energy and transport exploration. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
-![ATLAS desktop workspace showing hypothetical corridor draft and geographic waypoints](docs/screenshots/desktop.webp)
+![ATLAS desktop workspace showing the hypothetical economic simulation workbench](docs/screenshots/desktop.webp)
 
-[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the Phase 7 production build with a sample hypothetical corridor draft.
+[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the Phase 8 production build with the illustrative economic model.
 
 ## Explore the workspace
 
@@ -20,6 +20,7 @@ ATLAS is an open-development global infrastructure and economic scenario explore
 - Search the infrastructure asset catalog, inspect reference hubs and select hypothetical or imported features.
 - Import a bounded GeoJSON FeatureCollection of points and lines, inspect declared provenance and approximate surface length, and filter by layer/evidence status.
 - Download the fictional example dataset from the catalog to try an import. Local imports are temporary, atomic and never treated as independently verified.
+- Run a deterministic single-corridor economic model with explicit capacity, cost, fee, discount-rate and horizon assumptions, currency/volume units, cash-flow chart, annual table and downloadable versioned results.
 - Create, preview, edit and delete local hypothetical corridors using geographic map picking, reference cities or manual coordinate input; add optional typed assumptions.
 - Explore seven source-documented transport references with mode and lifecycle filtering, regional geometry and dated source inspection.
 - Explore seven source-documented energy features, with commodity and lifecycle filters, schematic routes, dated capacity and explicit provenance.
@@ -58,6 +59,8 @@ flowchart LR
   W --> M[WebGL globe / Canvas fallback]
   W --> S[Pure scenario domain]
   W --> C[Validated asset catalog]
+  W --> V[Versioned economic simulation]
+  H --> V
   W --> H[Hypothetical corridor editor]
   H --> C
   W --> T[Transportation explorer]
@@ -93,6 +96,8 @@ No backend, authentication, spatial database, live infrastructure feed, measured
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Economic simulation](docs/simulation-engine.md) | Model equations, units, assumptions, fixture and replay contract |
+| [ADR 0009](docs/adr/0009-versioned-simulation.md) | Versioned economics model and snapshot boundaries |
 | [Corridor editor](docs/corridor-builder.md) | Authoring, constraints, assumptions, source boundaries and tests |
 | [ADR 0008](docs/adr/0008-corridor-authoring.md) | Draft/commit state and renderer picking contract |
 | [Transportation network specification](docs/transportation-networks.md) | Rail, ferry and port evidence, filters, capacity semantics and sources |
