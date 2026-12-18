@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 — Temporal intelligence
+- Annual catalog, dated evidence and hypothetical future views with shared map visibility, timeline playback and explicit stage labels.
+- Frozen curated source observations and validated fictional planning, construction and operation milestones for bundled and custom corridors.
+- Record table, session-only schedule authoring, updated screenshots, ADR 0011 and regression tests.
+
 ## 0.9.0 — Scenario comparison and sensitivity
 - Detached baseline and up to three compatible alternatives, explicit last-run capture and replacement, named presets and signed absolute metric differences.
 - Overlaid cumulative cash-flow curves and complete assumption/metric tables.

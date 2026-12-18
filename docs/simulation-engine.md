@@ -63,3 +63,5 @@ Unit tests cover the closed-form fixture, discounting, zero and negative cash fl
 When changing model equations, input semantics, output definitions or timing, bump the model version and add a regression fixture. Scenario comparison and sensitivity analysis are scheduled for Phase 9.
 
 Phase 9 consumes a completed run for explicitly captured comparisons and bounded sensitivity; it does not modify the economic model version. See [scenario comparison](scenario-comparison.md).
+
+Phase 10's timeline affects map eligibility only. Simulations and comparison results retain their explicit operating horizons and never derive inputs, calendar-year cash flows or forecasts from hypothetical lifecycle schedules.
