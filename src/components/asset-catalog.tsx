@@ -30,7 +30,7 @@ export function AssetCatalog({assets,visible,selected,filter,onFilter,onSelect,o
       <div className="import-description"><strong><Upload size={14}/> Import a GeoJSON dataset</strong><span>Point and LineString features · 256 KiB / 100 features · local until workspace saved</span></div>
       <div className="import-actions">
         <label className="file-upload"><span className="visually-hidden">Import GeoJSON file</span><input aria-label="Import GeoJSON file" type="file" accept=".geojson,.json,application/geo+json,application/json" disabled={loading} onChange={event=>{void importFile(event.currentTarget.files?.[0]);event.currentTarget.value="";}}/></label>
-        <a href="/example-infrastructure.geojson" download className="secondary-button"><Download size={15}/> Sample</a>
+        <a href={`${process.env.NEXT_PUBLIC_ATLAS_BASE_PATH||""}/example-infrastructure.geojson`} download className="secondary-button"><Download size={15}/> Sample</a>
         {imported>0&&<button className="secondary-button" disabled={loading} onClick={()=>{revision.current++;onClear();setError("");setMessage("Imported dataset cleared.");}}><Trash2 size={14}/> Clear import ({imported})</button>}
       </div>
       {loading&&<p role="status" className="import-message">Validating dataset…</p>}

@@ -9,6 +9,7 @@ async function request<T>(path:string,method="GET",data?:unknown):Promise<T>{
   try{response=await fetch("/api/workspaces"+path,{method,cache:"no-store",signal:AbortSignal.timeout(8000),...(data===undefined?{}:{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})});}catch{throw new Error(method==="GET"?"Unable to reach workspace storage. Refresh the list to retry.":"Storage request interrupted. Refresh the list before retrying; the write may have completed.");}
   const result=await response.json();if(!response.ok)throw new Error(result.error??"Workspace request failed.");return result as T;
 }
+const staticDemo=process.env.NEXT_PUBLIC_ATLAS_STATIC_DEMO==="1";
 export function WorkspaceLibrary({capture,onRestore,detachToken=0,onBusyChange}:{capture:()=>WorkspaceSnapshot;onRestore:(snapshot:WorkspaceSnapshot)=>void;detachToken?:number;onBusyChange?:(busy:boolean)=>void}){
   const [records,setRecords]=useState<WorkspaceSummary[]>([]);
   const [selected,setSelected]=useState("");
@@ -16,13 +17,13 @@ export function WorkspaceLibrary({capture,onRestore,detachToken=0,onBusyChange}:
   const [name,setName]=useState("");
   const [available,setAvailable]=useState(false);
   const [busy,setBusy]=useState(false);
-  const [status,setStatus]=useState("Checking local workspace storage…");
+  const [status,setStatus]=useState(staticDemo?"Public demo: session-only. No server storage or uploads.":"Checking local workspace storage…");
   const [error,setError]=useState("");
   const [confirmDelete,setConfirmDelete]=useState(false);
   const [lastDetach,setLastDetach]=useState(detachToken);
   if(lastDetach!==detachToken){setLastDetach(detachToken);setSelected("");setActive(null);setName("");setConfirmDelete(false);setError("");if(available)setStatus("Demo detached from saved records. Save as a new workspace.");}
   const refresh=useCallback(async()=>{try{const result=await request<{workspaces:WorkspaceSummary[]}>("");setRecords(result.workspaces);setAvailable(true);setStatus("Local workspace storage ready.");}catch(e){setAvailable(false);setStatus(e instanceof Error?e.message:"Workspace storage unavailable.");}},[]);
-  useEffect(()=>{void refresh();},[refresh]);
+  useEffect(()=>{if(!staticDemo)void refresh();},[refresh]);
   const execute=async(action:()=>Promise<void>)=>{setBusy(true);onBusyChange?.(true);setError("");setConfirmDelete(false);try{await action();}catch(e){setError(e instanceof Error?e.message:"Workspace request failed.");}finally{setBusy(false);onBusyChange?.(false);}};
   const storeRecord=(record:WorkspaceRecord)=>{const item:WorkspaceSummary={id:record.id,name:record.name,revision:record.revision,createdAt:record.createdAt,updatedAt:record.updatedAt};setRecords(old=>[item,...old.filter(r=>r.id!==item.id)]);setSelected(item.id);setActive(item);setName(item.name);return item;};
   const save=(update:boolean)=>execute(async()=>{const snapshot=validateWorkspace(capture()),label=workspaceName(name);
@@ -33,7 +34,8 @@ export function WorkspaceLibrary({capture,onRestore,detachToken=0,onBusyChange}:
   const remove=()=>execute(async()=>{const item=records.find(r=>r.id===selected);if(!item)return;await request("/"+item.id,"DELETE",{revision:item.revision});setRecords(old=>old.filter(r=>r.id!==item.id));if(active?.id===item.id)setActive(null);setSelected("");setStatus(`Deleted ${item.name}. Current work remains in memory.`);});
   const chosen=records.find(r=>r.id===selected);
   return <section className="panel workspace-library" aria-label="Saved workspaces">
-    <SectionHeading icon={<Database size={18}/>} action={<span className="catalog-count">{available?"Local server storage":"Offline session"}</span>}>Saved workspaces</SectionHeading>
+    <SectionHeading icon={<Database size={18}/>} action={<span className="catalog-count">{staticDemo?"Public demo":available?"Local server storage":"Offline session"}</span>}>Saved workspaces</SectionHeading>
+    {staticDemo?<div className="workspace-library-content"><p className="workspace-library-note" role="status">{status} Imported files and scenario changes stay in this browser session; export analysis JSON before leaving the page.</p></div>:<>
     <div className="workspace-library-content">
       <p className="workspace-library-note">Explicitly save committed corridors, schedules, imports, filters and completed analyses. Loading replaces the current in-memory workspace; unsaved drafts are not included.</p>
       <div className="workspace-library-controls">
@@ -45,6 +47,6 @@ export function WorkspaceLibrary({capture,onRestore,detachToken=0,onBusyChange}:
       {confirmDelete&&chosen&&<div className="workspace-delete"><span>Delete saved workspace “{chosen.name}” permanently?</span><button type="button" className="secondary-button" onClick={remove}>Confirm deletion</button><button type="button" className="secondary-button" onClick={()=>setConfirmDelete(false)}>Cancel deletion</button></div>}
       <div className="workspace-library-status"><span role="status">{status}</span>{active&&<span className="catalog-count">Active: {active.name} · r{active.revision}</span>}<button type="button" className="text-button" disabled={busy} onClick={()=>void refresh()}>Refresh list</button></div>
       {error&&<p role="alert" className="import-error">{error}</p>}
-    </div>
+    </div></>}
   </section>;
 }

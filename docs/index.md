@@ -11,6 +11,7 @@ Start with [the flagship walkthrough](flagship-demo.md), [technical case study](
 | [Data sources and methodology](data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](roadmap.md) | Phased development plan |
 | [ADR 0001](adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [GitHub Pages](github-pages.md) | Static public build, deployment and security limits |
 | [Deployment and operations](deployment.md) | Modes, security, probes, recovery and deployment checklist |
 | [ADR 0015](adr/0015-deployment-boundaries.md) | Deployment boundary and operational decisions |
 | [Performance and reliability](performance.md) | Worker strategy, tested recovery, benchmarks and bundle budget |
