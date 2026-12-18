@@ -3,7 +3,7 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 3 boundaries
+## Phase 4 boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
@@ -15,6 +15,9 @@ ATLAS separates an interactive geographic workspace from domain modeling, scenar
 | `src/components/map-preview.tsx` | Draw projected geography and reference links, pointer selection | Canvas, d3-geo, topojson-client |
 | `src/domain/assets.ts` | Typed catalog, bounded GeoJSON decoder, filtering, evidence labels, spherical lengths | D3 geographic math |
 | `src/components/asset-catalog.tsx` | Local import, catalog and feature inspector | React, domain |
+| `src/domain/countries.ts` | Dated WDI provider, indicator values, bins and comparison | No framework |
+| `src/geospatial/countries.ts` | Numeric country IDs, centroids and spherical containment | D3, TopoJSON |
+| `src/components/country-intelligence.tsx` | Country chooser, profiles, map indicator and comparison | React, domain |
 | `src/domain/scenario.ts` | Reference data, types, search and pure throughput evaluation | No framework |
 | `src/styles/tokens.css` | Semantic color and sizing values | CSS |
 
@@ -55,3 +58,6 @@ Avoid coupling a calculation to a particular UI selection, importing server-only
 
 ## Limitations
 The current catalog has no authoritative asset status, route feasibility, snapping, drag-to-pan in the 2D map, surveyed lengths, costs, uncertainty estimates, or real-time feed. Spherical length is computed from supplied vertices, not a navigational route. The year slider is a label only. It is intentionally honest and extensible rather than prematurely complex.
+
+## Country intelligence
+The dated WDI provider remains independent of draft/applied scenario state. Both renderers share country mode, selection ID and map indicator, with geometry picking from the same 1:110m country topology. WebGL converts a raycast hit back to longitude/latitude; Canvas inverts its projection. A third texture is updated only when the country/indicator changes and disposed on unmount. Explicit missing data cannot become zero. See [ADR 0005](docs/adr/0005-country-snapshot.md).

@@ -2,6 +2,8 @@ import { CanvasTexture, SRGBColorSpace } from "three";
 import { geoEquirectangular, geoGraticule10, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
+import { countryFeatures } from "./countries";
+import { countryColor, type CountryOverlay } from "@/src/domain/countries";
 import data from "world-atlas/countries-50m.json";
 const world=data as unknown as Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
 const land=feature(world,world.objects.land);
@@ -35,5 +37,20 @@ export function createTextures(size:number) {
   lineCtx.beginPath();linePath(borders);lineCtx.lineWidth=size/1300;lineCtx.strokeStyle="#c4e3dfad";lineCtx.stroke();
   const base=new CanvasTexture(canvas);base.colorSpace=SRGBColorSpace;base.anisotropy=4;
   const boundary=new CanvasTexture(overlay);boundary.colorSpace=SRGBColorSpace;boundary.anisotropy=4;
-  return {base,boundary};
+  const thematicCanvas=document.createElement("canvas");thematicCanvas.width=size;thematicCanvas.height=size/2;
+  const themeCtx=thematicCanvas.getContext("2d");if(!themeCtx)throw new Error("Country texture unavailable");
+  const themePath=geoPath(projection,themeCtx);
+  const thematic=new CanvasTexture(thematicCanvas);thematic.colorSpace=SRGBColorSpace;thematic.anisotropy=4;
+  function updateCountry(id:string|null,overlay:CountryOverlay){
+    themeCtx!.clearRect(0,0,size,size/2);
+    for(const item of countryFeatures){
+      const key=String(item.id),color=countryColor(key,overlay),active=key===id;
+      if(!color&&!active)continue;
+      themeCtx!.beginPath();themePath(item);
+      if(color||(active&&overlay==="none")){themeCtx!.fillStyle=color??"#297d97";themeCtx!.globalAlpha=active?.95:.8;themeCtx!.fill();}
+      if(active){themeCtx!.globalAlpha=1;themeCtx!.strokeStyle="#f0fdff";themeCtx!.lineWidth=size/600;themeCtx!.stroke();}
+    }
+    themeCtx!.globalAlpha=1;thematic.needsUpdate=true;
+  }
+  return {base,boundary,thematic,updateCountry};
 }

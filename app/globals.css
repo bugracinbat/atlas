@@ -206,3 +206,20 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .asset-notice,.catalog-empty{font-size:11px;color:var(--muted);margin:9px 0}.unverified-note{color:#d1b8ff}
 @media(max-width:850px){.catalog-import{align-items:flex-start}.catalog-grid{grid-template-columns:1fr}.catalog-list-column{border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:520px){.catalog-count{font-size:10px}.catalog-import,.catalog-list-column,.asset-detail{padding:11px}.catalog-filters{align-items:stretch;flex-wrap:wrap}.catalog-filters .search-field{flex-basis:100%}.select-field{flex:1}.catalog-row{flex-wrap:wrap}.catalog-row .catalog-name{flex-basis:45%}.asset-detail dl>div{grid-template-columns:100px minmax(0,1fr)}}
+/* Phase 4: dated indicators and country comparison. */
+.country-mode{display:flex;margin-bottom:14px}.country-mode button{flex:1}
+.country-toolbar{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.country-toolbar .select-field{flex:1;min-width:150px;max-width:300px}
+.country-legend{display:flex;gap:7px 12px;flex-wrap:wrap;align-items:center;color:var(--muted);font:11px var(--mono);flex-basis:100%}
+.country-legend span{display:flex;gap:5px;align-items:center}.country-legend i{width:12px;height:12px;border:1px solid #9bced54d;border-radius:2px}.no-data-swatch{background:#28474b}
+.country-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.country-profile,.country-compare{padding:14px 16px;min-width:0}.country-profile{border-right:1px solid var(--line)}
+.country-profile .detail-title,.country-compare .detail-title{margin-top:0}.country-compare h3{display:flex;align-items:center;gap:6px}
+.country-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.country-metric{border:1px solid var(--line);background:var(--panel-deep);border-radius:6px;padding:10px;display:grid;gap:5px;min-width:0}
+.country-metric>span{font-size:11px;color:var(--muted)}.country-metric strong{font:600 clamp(15px,2vw,23px) var(--mono);color:var(--cyan-bright);overflow-wrap:anywhere}.country-metric a{font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.country-compare-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.country-compare-controls label{min-width:0}
+.country-bars{display:grid;gap:15px;margin:15px 0}.country-bar>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:6px}.country-bar strong{font:600 12px var(--mono)}
+.country-bar .metric-track{height:8px}.country-bar .metric-track span{transition:width .18s ease}
+@media(max-width:850px){.country-grid{grid-template-columns:1fr}.country-profile{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:520px){.country-profile,.country-compare,.country-toolbar{padding:11px}.country-toolbar .select-field{max-width:none;min-width:140px}.country-metric{padding:8px}}

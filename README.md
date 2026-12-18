@@ -4,13 +4,13 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 3 — v0.3.0: a typed infrastructure catalog, validated local GeoJSON imports, feature inspection, synchronized 3D and 2D rendering, and a deliberately narrow deterministic throughput model. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 4 — v0.4.0: sourced country intelligence, country picking, thematic indicators and comparisons alongside the typed infrastructure catalog and deterministic throughput model. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
-![ATLAS desktop workspace showing the hypothetical Trans-Caspian corridor](docs/screenshots/desktop.webp)
+![ATLAS desktop workspace showing the GDP thematic overlay and country comparison](docs/screenshots/desktop.webp)
 
-[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the actual Phase 3 production build.
+[View the mobile workspace](docs/screenshots/mobile.webp). Captured from the Phase 4 production build with the GDP indicator enabled and Türkiye selected.
 
 ## Explore the foundation
 
@@ -20,6 +20,7 @@ ATLAS is an open-development global infrastructure and economic scenario explore
 - Search the infrastructure asset catalog, inspect reference hubs and select hypothetical or imported features.
 - Import a bounded GeoJSON FeatureCollection of points and lines, inspect declared provenance and approximate surface length, and filter by layer/evidence status.
 - Download the fictional example dataset from the catalog to try an import. Local imports are temporary, atomic and never treated as independently verified.
+- Explore country profiles with dated World Bank indicators across nine corridor-region countries; compare countries and visualize four thematic overlays. Switch map picking between countries and assets. Missing observations remain explicit.
 - Adjust annual capacity and utilization, apply the inputs and see calculated throughput and unused capacity.
 - Select an illustrative scenario year; it labels the scenario and does not change the model.
 - Collapse the layer and scenario panels; use the same workflow on mobile.
@@ -54,6 +55,9 @@ flowchart LR
   W --> M[WebGL globe / Canvas fallback]
   W --> S[Pure scenario domain]
   W --> C[Validated asset catalog]
+  W --> I[Country intelligence]
+  I --> P[Offline WDI snapshot]
+  I --> M
   C --> M
   M --> N[Bundled Natural Earth TopoJSON]
   C --> D[Built-in reference assets / local GeoJSON]
@@ -80,6 +84,8 @@ No backend, authentication, spatial database, verified infrastructure feed, meas
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Country intelligence](docs/country-intelligence.md) | WDI sources, units, coverage, comparison and overlay semantics |
+| [ADR 0005](docs/adr/0005-country-snapshot.md) | Country provider and observation boundaries |
 | [Infrastructure asset contract](docs/infrastructure-assets.md) | GeoJSON schema, validation, evidence and spatial calculations |
 | [ADR 0004](docs/adr/0004-asset-catalog.md) | Shared catalog and trust boundary |
 | [Globe engine](docs/globe-engine.md) | Rendering lifecycle, camera, performance constraints and fallback |
@@ -106,6 +112,6 @@ See the roadmap for future geospatial, simulation, and backend features. Actual 
 
 ## Data notice
 
-Natural Earth public-domain geographic data is distributed by the world-atlas package. Country boundaries are generalized for visualization and do not communicate a political position. Reference hub coordinates are approximate illustrative points. Built-in routes are not verified existing or planned assets; imported claims and source metadata are explicitly unverified. See [data methodology](docs/data-methodology.md) for details.
+Natural Earth public-domain geographic data is distributed by the world-atlas package. Country boundaries are generalized for visualization and do not communicate a political position. Reference hub coordinates are approximate illustrative points. Built-in routes are not verified existing or planned assets; imported claims and source metadata are explicitly unverified. Country indicators are attributed to World Bank WDI, CC BY 4.0, with explicit dates and source links. See [data methodology](docs/data-methodology.md) for details.
 
 A project software license has not been selected; rights in third-party packages and data remain governed by their respective terms.
