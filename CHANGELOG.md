@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — Economic simulation
+- Versioned deterministic single-corridor model with unit-bearing throughput, capital and operating costs, service revenue, year-end cash flow, NPV and simple payback.
+- Standalone workbench sourced from an illustrative example or saved hypothetical corridors, with explicit inputs and stale-result indicators.
+- Cumulative cash-flow chart, accessible annual table and downloadable versioned JSON run record.
+- Simulation model specification, reproducible fixture, ADR 0009 and additional unit/browser coverage.
+
 ## 0.7.0 — Hypothetical corridor editor
 - Create, preview, edit, reorder and delete bounded WGS84 corridors using map clicks, reference cities and keyboard-accessible coordinate inputs.
 - Explicit draft/commit state, separate hypothetical provenance, independent preview markers and lines, and shared renderer picking.

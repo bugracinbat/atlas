@@ -44,3 +44,7 @@ Rail, ferry and regional port metadata is curated from dated public operator, go
 ## User-created corridors
 
 Waypoint geometry is a user-authored schematic. Great-circle segment length is not surveyed or navigable length. Optional capacity/utilization values are user assumptions, not observed data. See [corridor editor](corridor-builder.md).
+
+## Economic simulation
+
+The economic workbench uses user assumptions and a hypothetical length, not live estimates, surveyed geometry or sourced capacity. Model inputs and outputs use constant USD million, with distinct mass and gas-volume service units. See [simulation engine](simulation-engine.md).

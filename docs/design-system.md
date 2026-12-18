@@ -47,3 +47,5 @@ The energy explorer uses labeled selectors, source-dated lifecycle and capacity 
 The transportation explorer reuses the evidence panel layout and semantic map palette, with mode-specific icons, a separate overlay switch and explicit hidden selections. Documented projects in construction use the blue dashed style.
 
 The corridor editor includes an explicit draft state, coordinate rows and reference-city controls, accessible reorder/delete buttons, amber draft graphics, and a map-picking banner. Layouts stack on narrow screens.
+
+The simulation workbench separates editable inputs from the last completed result. A stale-state banner, source identity, explicit units, responsive metric grid, zero-referenced cumulative cash-flow chart and expandable data table clarify the model. The chart is supported by a textual accessible data table.

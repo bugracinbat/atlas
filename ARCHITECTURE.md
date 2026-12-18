@@ -3,7 +3,7 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 7 boundaries
+## Phase 8 boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
@@ -18,6 +18,8 @@ ATLAS separates an interactive geographic workspace from domain modeling, scenar
 | `src/domain/countries.ts` | Dated WDI provider, indicator values, bins and comparison | No framework |
 | `src/geospatial/countries.ts` | Numeric country IDs, centroids and spherical containment | D3, TopoJSON |
 | `src/components/country-intelligence.tsx` | Country chooser, profiles, map indicator and comparison | React, domain |
+| `src/domain/simulation.ts` | Pure versioned economic engine, explicit units, canonical input and export | Domain types |
+| `src/components/simulation-workbench.tsx` | Draft/run boundary, metrics, chart and download | React, domain |
 | `src/domain/corridors.ts` | Typed draft validation, assumptions, preview and asset adapters | Domain types |
 | `src/components/corridor-builder.tsx` | Session corridor authoring, explicit controls | React, domain |
 | `src/domain/transport.ts` | Curated transport evidence, lifecycle, capacity and pure visibility predicate | Domain types |
@@ -76,3 +78,7 @@ Transportation evidence uses the same asset contract and shared renderer styles,
 ## Hypothetical corridor authoring
 
 The workspace owns separate draft and committed records. Both renderers return geographic positions in explicit picking mode. Temporary preview assets are appended to the shared renderer list, but excluded from the catalog and asset picking. Validated saved records become hypothetical assets with session-only provenance. See [ADR 0008](docs/adr/0008-corridor-authoring.md).
+
+## Economic simulation
+
+The workbench derives a source snapshot from a saved hypothetical corridor or the illustrative example. A validated draft is passed to the pure versioned engine; changing inputs does not mutate its last result. The exported JSON includes canonical input, currency, model version and complete annual cash flows. The existing throughput preview and scenario year remain separate. See [ADR 0009](docs/adr/0009-versioned-simulation.md).
