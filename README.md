@@ -4,13 +4,13 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 13 — v0.13.0: adaptive background network analysis, bounded degree rendering, renderer recovery, measured CPU benchmarks and an enforced initial JavaScript budget. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 14 — v0.14.0: deployment modes, operational readiness, browser security policy, API abuse controls and audited runtime dependencies. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
 ![ATLAS desktop workspace showing saved workspaces and geospatial analysis](docs/screenshots/desktop.webp)
 
-[View the mobile saved workspace panel](docs/screenshots/mobile.webp). Screenshots show the Phase 12 production build; Phase 13 retains its visual design. [Network analytics](docs/screenshots/network-analytics.webp) · [Hypothetical experiment](docs/screenshots/network-experiment.webp) · [Lifecycle ledger](docs/screenshots/temporal-records.webp).
+[View the mobile saved workspace panel](docs/screenshots/mobile.webp). Screenshots show the Phase 12 production build; Phases 13–14 retain its visual design. [Network analytics](docs/screenshots/network-analytics.webp) · [Hypothetical experiment](docs/screenshots/network-experiment.webp) · [Lifecycle ledger](docs/screenshots/temporal-records.webp).
 
 ## Explore the workspace
 
@@ -45,12 +45,14 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. To enable persistent workspaces locally, run `ATLAS_DB_PATH=.atlas/workspaces.sqlite npm run dev -- --hostname 127.0.0.1` or `docker compose up --build`. Without this variable, the offline workspace stays available and storage controls are disabled. Never expose the unauthenticated persistence server publicly.
+Open http://localhost:3000. To enable persistent workspaces locally, run `ATLAS_DEPLOYMENT=local ATLAS_DB_PATH=.atlas/workspaces.sqlite npm run dev -- --hostname 127.0.0.1` or `docker compose up --build`. For a public demo, explicitly use `ATLAS_DEPLOYMENT=public` with no database path, or `docker compose -f compose.public.yaml up --build` behind an HTTPS reverse proxy. Public mode refuses persistence; never expose the local storage API externally. See [deployment and operations](docs/deployment.md).
 
 ```sh
 npm run check                 # ESLint, TypeScript, unit tests, production build, JS budget
 npm run benchmark             # Reproducible synthetic CPU benchmarks
 npm run check:bundle          # Enforced gzip initial-route budget after build
+npm run smoke:deployment      # Real public/local deployment mode checks
+npm run audit:production      # Runtime dependency advisory gate
 npx playwright install chromium
 npm run test:e2e              # desktop, mobile, and baseline axe scans
 ```
@@ -111,6 +113,8 @@ Optional local SQLite persistence and browser-session isolation are available. A
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Deployment and operations](docs/deployment.md) | Modes, security, probes, recovery and deployment checklist |
+| [ADR 0015](docs/adr/0015-deployment-boundaries.md) | Deployment boundary and operational decisions |
 | [Performance and reliability](docs/performance.md) | Worker strategy, tested recovery, benchmarks and bundle budget |
 | [ADR 0014](docs/adr/0014-adaptive-analysis.md) | Adaptive analysis and renderer design decisions |
 | [Workspace persistence](docs/workspace-persistence.md) | Snapshot schema, API, migrations, setup and security boundaries |

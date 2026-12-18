@@ -1,0 +1,4 @@
+import {live} from "@/src/server/operations";
+export const runtime="nodejs";
+export const dynamic="force-dynamic";
+export const GET=live;

@@ -1,6 +1,6 @@
 {
   "name": "atlas",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Global infrastructure and economic scenario simulator",
   "scripts": {
     "dev": "next dev",
@@ -12,7 +12,9 @@
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:bundle",
     "check:bundle": "node scripts/check-bundle.mjs",
-    "benchmark": "vitest bench --run"
+    "benchmark": "vitest bench --run",
+    "audit:production": "npm audit --omit=dev --audit-level=high",
+    "smoke:deployment": "node scripts/smoke-deployment.mjs"
   },
   "dependencies": {
     "d3-geo": "3.1.2",
@@ -43,5 +45,8 @@
   "private": true,
   "engines": {
     "node": ">=22.13.0"
+  },
+  "overrides": {
+    "postcss": "8.5.35"
   }
 }

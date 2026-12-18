@@ -21,6 +21,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm run smoke:deployment
+      - run: npm run audit:production
   browser:
     name: Desktop / mobile browser and accessibility tests
     runs-on: ubuntu-latest

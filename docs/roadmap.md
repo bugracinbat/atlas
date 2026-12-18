@@ -39,3 +39,5 @@ Phase 11 adds exact-vertex weighted multigraph analysis, connected components, d
 Phase 12 implements optional local SQLite persistence, a versioned workspace contract, typed CRUD API, scoped anonymous records and optimistic revisions. PostgreSQL/PostGIS and production authentication remain future enhancements. Phase 13 will focus on performance and reliability.
 
 Phase 13 introduces adaptive worker analysis, bounded vertex table rendering, renderer and storage recovery, reproducible CPU benchmarks and enforced initial bundle budget. Phase 14 will focus on production readiness.
+
+Phase 14 establishes explicit public demo/local storage modes, enforced policy and request controls, readiness/liveness, operations documentation and dependency advisory gate. Public authenticated persistence remains out of scope. Phase 15 will focus on the flagship demo, documentation and release.

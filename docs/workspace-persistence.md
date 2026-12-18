@@ -35,9 +35,11 @@ Database table `workspaces` has UUID ID, opaque hashed owner, bounded name, mono
 | PUT | /api/workspaces/:id | 200 update `{name,snapshot,revision}` |
 | DELETE | /api/workspaces/:id | 200 delete `{revision}` |
 
-Errors return `{error:string}`, no-store. 400 invalid schema/data/revision, 401 missing session, 403 cross-origin mutation, 404 unavailable or other-session record, 409 stale revision or quota, 413 oversized body, 415 wrong content type, 503 disabled persistence, 500 internal storage fault. Mutations require same-origin Origin header, JSON content and session cookie; request bodies are byte-bounded while streaming.
+Errors return `{error:string}`, no-store. 400 invalid schema/data/revision, 401 missing session, 403 cross-origin mutation, 404 unavailable or other-session record, 409 stale revision or quota, 413 oversized body, 408 body deadline, 415 wrong content type, 429 rate limited, 503 disabled persistence, 500 internal storage fault. Mutations require same-origin Origin header, JSON content and session cookie; request bodies are byte-bounded while streaming.
 
 ## Threat model and operational limits
+
+Phase 14 restricts workspace operations to explicit local deployment: public mode refuses a configured database path, local browser access requires the loopback host/port and same-origin fetch metadata, streaming bodies have a five-second deadline, and process-local rate limits return 429 with Retry-After. See [deployment operations](deployment.md).
 
 The server is opt-in; do not enable persistence on an unauthenticated public host. An anonymous 256-bit cookie with HttpOnly, SameSite=Strict, HTTPS Secure when applicable, and one-year expiry scopes requests to a browser; only its SHA-256 hash is stored. This is browser-session isolation, NOT account authentication or a multi-tenant production security boundary. Cookie deletion or expiry loses access to those records; there is no account recovery, cross-device sharing, rate limiting, backup UI, or user identity. Do not store secrets or personal data. Local SQLite files and journals are gitignored; the operator is responsible for filesystem security and backups.
 
