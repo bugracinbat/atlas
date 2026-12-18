@@ -56,3 +56,7 @@ Comparison scenarios share source identity and schematic length, compatible unit
 ## Temporal evidence
 
 Phase 10 uses an explicitly enumerated ledger of observation years from the existing curated sources, not commissioning dates or complete historical inventory. Frozen source records in a future view are not forecasts. Fictional schedule stages retain hypothetical provenance; imports never become dated evidence. See [temporal intelligence](temporal-intelligence.md).
+
+## Schematic topology
+
+Phase 11 uses exact authored shared vertices; no intersections, transfer services, routing, interoperable energy connections or operating capacity are inferred. The graph is undirected and weighted by spherical length. Connectivity and degree describe only visible schematic geometry, while hypothetical omission never mutates source data. See [network analytics](network-analytics.md).

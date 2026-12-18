@@ -3,7 +3,7 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 10 boundaries
+## Phase 11 boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
@@ -18,6 +18,8 @@ ATLAS separates an interactive geographic workspace from domain modeling, scenar
 | `src/domain/countries.ts` | Dated WDI provider, indicator values, bins and comparison | No framework |
 | `src/geospatial/countries.ts` | Numeric country IDs, centroids and spherical containment | D3, TopoJSON |
 | `src/components/country-intelligence.tsx` | Country chooser, profiles, map indicator and comparison | React, domain |
+| `src/domain/network.ts` | Exact vertex multigraph, connectivity, degree, bridges, weighted paths and hypothetical omission | Asset domain |
+| `src/components/network-analytics.tsx` | Graph metrics, path controls and reversible experiment | React, domain |
 | `src/domain/temporal.ts` | Pure annual evidence eligibility, validated scenario milestones and stage metadata | Domain asset types |
 | `src/components/temporal-explorer.tsx` | Accessible timeline, playback, records and local schedule editor | React, domain |
 | `src/domain/comparison.ts` | Detached snapshots, compatibility, pure presets, sensitivity, comparison export | Simulation domain |
@@ -94,3 +96,7 @@ The simulation workbench passes its last completed result and stale flag to a se
 ## Temporal intelligence
 
 The workspace owns mode, selected year and local schedules. The pure domain composes temporal eligibility before the existing category, evidence and network-specific filters; both renderers receive the same list. Draft features remain independently visible. The timeline renders dated observations and explicitly hypothetical stages without changing asset provenance. Source records, country indicators, financial models and geographic boundaries are not time series. See [ADR 0011](docs/adr/0011-temporal-evidence.md).
+
+## Network analytics
+
+A pure graph is derived from the committed visible line assets after temporal and existing layer filters. The workspace owns scope, evidence, endpoints, omission and overlay preference. Graph traversal and path results are memoized; hypothetical omission uses a detached adjacency while retaining baseline vertices. Both renderers consume a separate list of exact traversed segments, excluded from picking and asset counts. See [ADR 0012](docs/adr/0012-schematic-network-graph.md).

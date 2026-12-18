@@ -17,3 +17,5 @@ Simulation inputs are finite and bounded, with at most 40 annual operating rows.
 Scenario comparison allows at most three alternatives and seven bounded one-at-a-time perturbations using the existing validated model. User names remain plain text. Exports are local JSON downloads; no uploads, backend persistence or remote computation.
 
 Temporal schedules remain local, bounded and explicitly hypothetical; imported arbitrary dates never become trusted evidence. No new network requests, storage, credentials or executable imports are introduced.
+
+Network analytics accepts only existing validated asset geometry, excludes unverified imports and drafts, and does not perform external requests. Omission is restricted to hypothetical assets and never rewrites source data; the map overlay does not participate in picking.

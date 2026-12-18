@@ -5,6 +5,7 @@ import { feature, mesh } from "topojson-client";
 import type { Feature, Geometry, GeoJsonProperties } from "geojson";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import worldData from "world-atlas/countries-110m.json";
+import type { PathSegment } from "@/src/domain/network";
 import type { Coordinates } from "@/src/domain/scenario";
 import { assetAnchor, mapStyles, assetStyleKey, type Asset } from "@/src/domain/assets";
 import { countryAt,countryCenter } from "@/src/geospatial/countries";
@@ -22,8 +23,8 @@ const countryNames: {name:string; at: Coordinates}[] = [
   {name:"TURKMENISTAN",at:[58,38.9]},{name:"UZBEKISTAN",at:[64,42.4]},{name:"IRAQ",at:[43,33.3]},
   {name:"UKRAINE",at:[31,48]},{name:"SYRIA",at:[38,35]},{name:"ARMENIA",at:[44.5,39.6]},
 ];
-type MapProps = { picking:boolean;onWaypoint:(point:Coordinates)=>void;assets:readonly Asset[];boundaries:boolean;view:"region"|"globe";zoom:number;selected:Asset|null;resetKey:number;countryId:string|null;overlay:CountryOverlay;onCountry:(id:string)=>void;onSelect:(asset:Asset)=>void };
-export function MapPreview({ picking,onWaypoint,assets,boundaries,view,zoom,selected,resetKey,countryId,overlay,onCountry,onSelect }: MapProps) {
+type MapProps = { networkSegments:readonly PathSegment[];picking:boolean;onWaypoint:(point:Coordinates)=>void;assets:readonly Asset[];boundaries:boolean;view:"region"|"globe";zoom:number;selected:Asset|null;resetKey:number;countryId:string|null;overlay:CountryOverlay;onCountry:(id:string)=>void;onSelect:(asset:Asset)=>void };
+export function MapPreview({ networkSegments,picking,onWaypoint,assets,boundaries,view,zoom,selected,resetKey,countryId,overlay,onCountry,onSelect }: MapProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointsRef=useRef<{asset:Asset;x:number;y:number}[]>([]);
   const linesRef=useRef<{asset:Asset;path:Path2D}[]>([]);
@@ -85,6 +86,8 @@ export function MapPreview({ picking,onWaypoint,assets,boundaries,view,zoom,sele
         ctx.shadowBlur=0;ctx.setLineDash([]);
         const svg=svgPath(asset.geometry);if(svg&&!asset.id.startsWith("draft-"))linesRef.current.push({asset,path:new Path2D(svg)});
       }
+      for(const segment of networkSegments){ctx.setLineDash([4,3]);ctx.lineCap="round";ctx.shadowBlur=6;ctx.shadowColor="#22d3ee";trace({type:"LineString",coordinates:[segment.from,segment.to]},undefined,"#76e6f4",3.5);ctx.shadowBlur=0;ctx.setLineDash([]);}
+      canvas.dataset.pathSegments=String(networkSegments.length);
       const placed:{x:number;y:number;width:number}[]=[];
       for(const asset of assets){
         if(asset.geometry.type!=="Point")continue;
@@ -104,6 +107,6 @@ export function MapPreview({ picking,onWaypoint,assets,boundaries,view,zoom,sele
       vignette.addColorStop(0,"#00000000");vignette.addColorStop(1,"#030a1355");ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
     }
     const observer=new ResizeObserver(draw);observer.observe(canvas);draw();return()=>observer.disconnect();
-  },[assets,boundaries,view,zoom,selected,resetKey,countryId,overlay]);
-  return <canvas ref={canvasRef} className={`map-canvas ${picking?"waypoint-picking":""}`} data-picking={picking?"true":"false"} role="img" aria-label="Cartographic preview of the Trans-Caspian region. Green corridors are documented operational; blue dashed corridors are documented planned; amber is hypothetical and violet is unverified. Energy locations are schematic. Select features from the searchable catalog." onClick={event=>{const bounds=event.currentTarget.getBoundingClientRect();const x=event.clientX-bounds.left,y=event.clientY-bounds.top;if(picking){const position=inverseRef.current?.(x,y);if(position&&Math.abs(position[1])<=90&&Math.abs(position[0])<=180)onWaypoint(position);return;}if(countryId){const position=inverseRef.current?.(x,y);const id=position?countryAt(position):null;if(id)onCountry(id);return;}const point=pointsRef.current.find(p=>Math.hypot(p.x-x,p.y-y)<14);if(point){onSelect(point.asset);return;}const ctx=event.currentTarget.getContext("2d");if(!ctx)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=12;ctx.setLineDash([]);const line=linesRef.current.find(item=>ctx.isPointInStroke(item.path,x,y));ctx.restore();if(line)onSelect(line.asset);}}/>;
+  },[assets,boundaries,view,zoom,selected,resetKey,countryId,overlay,networkSegments]);
+  return <canvas ref={canvasRef} className={`map-canvas ${picking?"waypoint-picking":""}`} data-picking={picking?"true":"false"} role="img" aria-label="Cartographic preview of the Trans-Caspian region. Green corridors are documented operational; blue dashed corridors are documented planned; amber is hypothetical and violet is unverified. Cyan overlay is a schematic graph path. Energy locations are schematic. Select features from the searchable catalog." onClick={event=>{const bounds=event.currentTarget.getBoundingClientRect();const x=event.clientX-bounds.left,y=event.clientY-bounds.top;if(picking){const position=inverseRef.current?.(x,y);if(position&&Math.abs(position[1])<=90&&Math.abs(position[0])<=180)onWaypoint(position);return;}if(countryId){const position=inverseRef.current?.(x,y);const id=position?countryAt(position):null;if(id)onCountry(id);return;}const point=pointsRef.current.find(p=>Math.hypot(p.x-x,p.y-y)<14);if(point){onSelect(point.asset);return;}const ctx=event.currentTarget.getContext("2d");if(!ctx)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=12;ctx.setLineDash([]);const line=linesRef.current.find(item=>ctx.isPointInStroke(item.path,x,y));ctx.restore();if(line)onSelect(line.asset);}}/>;
 }

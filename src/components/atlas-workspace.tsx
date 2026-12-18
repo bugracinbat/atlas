@@ -3,6 +3,8 @@ import { useMemo,useRef,useState } from "react";
 import dynamic from "next/dynamic";
 import { clampZoom, ZOOM_LIMITS } from "@/src/geospatial/sphere";
 import { Anchor, ArrowDownRight, ArrowUpRight, ChartNoAxesColumnIncreasing, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Compass, Crosshair, Earth, FlaskConical, Globe2, Layers, Map, MapPin, Minus, Plus, Search, Settings2, Ship, TrainFront, Zap } from "lucide-react";
+import { NetworkAnalytics } from "./network-analytics";
+import {buildNetwork,coordinateId,omitHypothetical,pathSegments,shortestPath,summarizeNetwork,type NetworkScope,type NetworkEvidence} from "@/src/domain/network";
 import { TemporalExplorer } from "./temporal-explorer";
 import { clampYear,demoSchedules,stageLabels,temporalAssets,temporalState,type Schedule,type Schedules,type TemporalMode } from "@/src/domain/temporal";
 import { SimulationWorkbench } from "./simulation-workbench";
@@ -19,7 +21,7 @@ import { AssetCatalog } from "./asset-catalog";
 import { builtInAssets, categoryLabels, evidenceLabels, filterAssets, visibleAssets, type Asset, type StatusFilter } from "@/src/domain/assets";
 import { MapPreview } from "./map-preview";
 import { IconButton, RangeField, SectionHeading, StatusBadge, Toggle } from "./ui";
-import { calculateThroughput, defaultLayers, layers, scenarioBounds, type Coordinates, type LayerSettings, type ScenarioInput } from "@/src/domain/scenario";
+import { calculateThroughput, defaultLayers, hubs, layers, scenarioBounds, type Coordinates, type LayerSettings, type ScenarioInput } from "@/src/domain/scenario";
 
 const GlobeViewport = dynamic(() => import("./globe-viewport"), { ssr: false, loading: () => <div className="globe-loading" role="status">Loading globe…</div> });
 const layerIcons = { energy: Zap, rail: TrainFront, maritime: Ship, ports: Anchor, boundaries: Map };
@@ -52,6 +54,22 @@ export function AtlasWorkspace() {
   const clearSchedule=(id:string)=>setSchedules(current=>Object.fromEntries(Object.entries(current).filter(([key])=>key!==id)));
   const assets=useMemo(()=>[...builtInAssets,...energyAssets,...transportAssets,...imported,...corridors.map(corridorAsset)],[imported,corridors]);
   const visible=useMemo(()=>visibleAssets(temporalAssets(assets,temporalMode,year,schedules),layerSettings,statusFilter).filter(asset=>matchesEnergy(asset,commodity,energyLifecycle)&&matchesTransport(asset,transportEnabled,transportMode,transportLifecycle)),[assets,layerSettings,statusFilter,commodity,energyLifecycle,transportEnabled,transportMode,transportLifecycle,temporalMode,year,schedules]);
+  const [networkScope,setNetworkScope]=useState<NetworkScope>("transport");
+  const [networkEvidence,setNetworkEvidence]=useState<NetworkEvidence>("hypothetical");
+  const [networkOrigin,setNetworkOrigin]=useState(coordinateId(hubs[0].coordinates));
+  const [networkDestination,setNetworkDestination]=useState(coordinateId(hubs.at(-1)!.coordinates));
+  const [networkOmission,setNetworkOmission]=useState("");
+  const [networkHighlight,setNetworkHighlight]=useState(false);
+  const graph=useMemo(()=>buildNetwork(visible,networkScope,networkEvidence),[visible,networkScope,networkEvidence]);
+  const summary=useMemo(()=>summarizeNetwork(graph),[graph]);
+  const origin=graph.adjacency.has(networkOrigin)?networkOrigin:graph.nodes[0]?.id??"";
+  const destination=graph.adjacency.has(networkDestination)?networkDestination:graph.nodes.findLast(node=>node.id!==origin)?.id??origin;
+  const omission=graph.edges.some(edge=>edge.assetId===networkOmission&&edge.status==="hypothetical")?networkOmission:"";
+  const experiment=useMemo(()=>omitHypothetical(graph,omission),[graph,omission]);
+  const scenarioSummary=useMemo(()=>experiment===graph?summary:summarizeNetwork(experiment),[experiment,graph,summary]);
+  const baselinePath=useMemo(()=>shortestPath(graph,origin,destination),[graph,origin,destination]);
+  const activePath=useMemo(()=>experiment===graph?baselinePath:shortestPath(experiment,origin,destination),[experiment,graph,baselinePath,origin,destination]);
+  const networkSegments=useMemo(()=>networkHighlight?pathSegments(activePath):[],[networkHighlight,activePath]);
   const preview=useMemo(()=>corridorPreview(draft),[draft]);
   const mapAssets=useMemo(()=>[...visible,...preview],[visible,preview]);
   const visibleIds=useMemo(()=>new Set(visible.map(asset=>asset.id)),[visible]);
@@ -93,9 +111,9 @@ export function AtlasWorkspace() {
       <div className="topbar-center"><span className="nav-current"><Map size={17}/> Explore</span><div className="scenario-name"><span>Scenario</span><strong>Trans-Caspian corridor</strong></div></div>
       <div className="topbar-end"><StatusBadge><FlaskConical size={14}/> Hypothetical scenario</StatusBadge><IconButton label="About this preview" onClick={()=>setHelpOpen(v=>!v)} aria-expanded={helpOpen}><CircleHelp size={19}/></IconButton></div>
     </header>
-    {helpOpen&&<aside className="help-panel" aria-label="About this preview"><strong>Phase 10 · Temporal intelligence</strong><p>The globe uses Natural Earth cartography on a shaded WebGL sphere. The regional map works without WebGL. Imported GeoJSON remains local and unverified unless explicitly hypothetical. Country indicators use a dated World Bank snapshot independent of the scenario year. Source-documented energy corridors have schematic geometry and dated capacity metadata; they are not live flows. The transportation explorer documents rail, ferry and port references; reported project status is not an operating route or a service schedule. Create session-only hypothetical corridors with validated waypoints and optional assumptions. The economics workbench runs a deterministic hypothetical cash-flow model with explicit assumptions. Capture runs for comparison and one-at-a-time sensitivity. The timeline distinguishes dated catalog observations from fictional schedules; the economic and country models do not change with year. Links and model inputs are not forecasts; terrain elevation and satellite imagery are not included.</p><button className="text-button" onClick={()=>setHelpOpen(false)}>Close information</button></aside>}
+    {helpOpen&&<aside className="help-panel" aria-label="About this preview"><strong>Phase 11 · Network analytics</strong><p>The globe uses Natural Earth cartography on a shaded WebGL sphere. The regional map works without WebGL. Imported GeoJSON remains local and unverified unless explicitly hypothetical. Country indicators use a dated World Bank snapshot independent of the scenario year. Source-documented energy corridors have schematic geometry and dated capacity metadata; they are not live flows. The transportation explorer documents rail, ferry and port references; reported project status is not an operating route or a service schedule. Create session-only hypothetical corridors with validated waypoints and optional assumptions. The economics workbench runs a deterministic hypothetical cash-flow model with explicit assumptions. Capture runs for comparison and one-at-a-time sensitivity. The timeline distinguishes dated catalog observations from fictional schedules; the economic and country models do not change with year. Graph analytics use matching schematic vertices and geometric distance, not actual navigation, capacity or service. Links and model inputs are not forecasts; terrain elevation and satellite imagery are not included.</p><button className="text-button" onClick={()=>setHelpOpen(false)}>Close information</button></aside>}
     <main id="main-workspace" className="workspace">
-      <div className="workspace-title"><div><div className="eyebrow"><span className="live-dot"/> SCENARIO WORKSPACE</div><h1>Trans-Caspian corridor</h1><p>Explore the network. Model a different future.</p></div><span className="preview-label">Temporal intelligence · v0.10</span></div>
+      <div className="workspace-title"><div><div className="eyebrow"><span className="live-dot"/> SCENARIO WORKSPACE</div><h1>Trans-Caspian corridor</h1><p>Explore the network. Model a different future.</p></div><span className="preview-label">Network analytics · v0.11</span></div>
       <TemporalExplorer mode={temporalMode} year={year} assets={assets} visible={visible} selected={selected} schedules={schedules} onMode={setMode} onYear={setYear} onSchedule={saveSchedule} onClearSchedule={clearSchedule} onSelect={pickAsset}/>
       <div className={`workspace-grid ${!layersOpen?"no-layers":""} ${!scenarioOpen?"no-scenario":""}`}>
         <aside className="panel layers-panel" aria-label="Map layers">
@@ -113,12 +131,13 @@ export function AtlasWorkspace() {
         <section id="atlas-map" className={`map-panel panel ${view==="globe"&&!globeUnavailable?"globe-panel":""}`} aria-label="Interactive map preview">
           <div className="map-top"><div className="map-caption"><span className="live-dot"/><span>{view==="region"?"Regional projection":globeUnavailable?"2D globe fallback":globeReady?"3D globe · WebGL":"Loading globe"}</span></div><div className="segmented" aria-label="Map projection"><button type="button" aria-pressed={view==="region"} onClick={()=>{setView("region");setZoom(1);setGlobeReady(false);}}>Region</button><button type="button" aria-pressed={view==="globe"} onClick={()=>{if(view!=="globe"||globeUnavailable){setView("globe");setZoom(1);setGlobeUnavailable(false);setGlobeReady(false);}}}>Globe</button></div></div>
           {view==="globe"&&!globeUnavailable
-            ? <GlobeViewport picking={picking} onWaypoint={addWaypoint} assets={mapAssets} boundaries={layerSettings.boundaries} zoom={zoom} selected={selected.id} resetKey={resetKey} countryId={countryMode?countryId:null} overlay={overlay} onCountry={pickCountry} onSelect={pickAsset} onZoom={setZoom} onReady={()=>setGlobeReady(true)} onUnavailable={()=>{setGlobeUnavailable(true);setGlobeReady(false);}}/>
-            : <MapPreview picking={picking} onWaypoint={addWaypoint} assets={mapAssets} boundaries={layerSettings.boundaries} view={view} zoom={zoom} selected={selected} resetKey={resetKey} countryId={countryMode?countryId:null} overlay={overlay} onCountry={pickCountry} onSelect={pickAsset}/>}
+            ? <GlobeViewport networkSegments={networkSegments} picking={picking} onWaypoint={addWaypoint} assets={mapAssets} boundaries={layerSettings.boundaries} zoom={zoom} selected={selected.id} resetKey={resetKey} countryId={countryMode?countryId:null} overlay={overlay} onCountry={pickCountry} onSelect={pickAsset} onZoom={setZoom} onReady={()=>setGlobeReady(true)} onUnavailable={()=>{setGlobeUnavailable(true);setGlobeReady(false);}}/>
+            : <MapPreview networkSegments={networkSegments} picking={picking} onWaypoint={addWaypoint} assets={mapAssets} boundaries={layerSettings.boundaries} view={view} zoom={zoom} selected={selected} resetKey={resetKey} countryId={countryMode?countryId:null} overlay={overlay} onCountry={pickCountry} onSelect={pickAsset}/>}
           {view==="globe"&&globeUnavailable&&<div className="globe-fallback" role="status">WebGL unavailable. Showing the 2D globe. <button type="button" onClick={()=>{setGlobeUnavailable(false);setGlobeReady(false);}}>Retry 3D</button></div>}
           {view==="globe"&&globeReady&&!globeUnavailable&&<div className="globe-hint">Drag to rotate · Scroll or pinch to zoom</div>}
           {picking&&<div className="map-picking-banner" role="status"><span><Crosshair size={16}/> {draft&&draft.waypoints.length>=corridorLimits.waypoints?"Waypoint limit reached":`Click or tap the map to add a waypoint · ${draft?.waypoints.length??0}/32`}</span><button type="button" className="secondary-button" onClick={()=>{setPicking(false);document.getElementById("corridor-builder")?.scrollIntoView({block:"start"});}}>Finish map picking</button></div>}
           <div className="map-controls"><div className="compass" aria-hidden="true"><Compass size={24} strokeWidth={1.4}/><span>N</span></div><div className="control-stack"><IconButton label="Zoom in" disabled={zoom>=ZOOM_LIMITS.max-.001} onClick={()=>setZoom(v=>clampZoom(v+.2))}><Plus size={20}/></IconButton><IconButton label="Zoom out" disabled={zoom<=ZOOM_LIMITS.min+.001} onClick={()=>setZoom(v=>clampZoom(v-.2))}><Minus size={20}/></IconButton></div><IconButton label="Reset map view" onClick={()=>{setZoom(1);setResetKey(v=>v+1);}}><Crosshair size={19}/></IconButton></div>
+          {networkSegments.length>0&&<div className="network-map-key"><span className="network-map-line"/> Schematic path · {networkSegments.length} segments</div>}
           <div className="map-bottom"><div className="map-inspector"><MapPin size={18}/><div><strong>{countryMode?countryName(countryId):selected.name}</strong><span>{countryMode?(countryProvider.get(countryId)?"Country · WDI snapshot":"Country · No snapshot data"):`${selected.country??categoryLabels[selected.category]} · ${evidenceLabels[selected.status]}`}{!countryMode&&temporalMode!=="catalog"&&<span>{stageLabels[temporalState(selected,temporalMode,year,schedules).stage]}{!temporalState(selected,temporalMode,year,schedules).eligible?" · Time filtered":""}</span>}</span></div></div><span className="map-scale">{visible.length} assets visible{preview.length>0&&<><br/>+ {preview.length} draft features</>}<br/><small>{overlay==="none"?"Dated data · schematic networks":`${countrySources[overlay].label} · ${countrySources[overlay].year}`}</small></span></div>
         </section>
         <aside className="panel scenario-panel" aria-label="Scenario builder">
@@ -132,6 +151,7 @@ export function AtlasWorkspace() {
           </div>}
         </aside>
       </div>
+      <NetworkAnalytics graph={graph} summary={summary} scenario={scenarioSummary} scope={networkScope} evidence={networkEvidence} origin={origin} destination={destination} omission={omission} baseline={baselinePath} path={activePath} highlight={networkHighlight} onScope={setNetworkScope} onEvidence={setNetworkEvidence} onOrigin={setNetworkOrigin} onDestination={setNetworkDestination} onOmission={setNetworkOmission} onHighlight={value=>{setNetworkHighlight(value);if(value)document.getElementById("atlas-map")?.scrollIntoView({block:"start"});}}/>
       <CorridorBuilder corridors={corridors} draft={draft} editingId={editingId} picking={picking} visibleIds={visibleIds} onDraft={setDraft} onNew={()=>{setEditingId(null);setDraft(emptyCorridor());}} onEdit={id=>{const c=corridors.find(item=>item.id===id);if(c){setEditingId(id);setDraft(toDraft(c));}}} onCancel={cancelDraft} onSave={saveCorridor} onRemove={id=>{setCorridors(current=>current.filter(item=>item.id!==id));clearSchedule(id);if(selectedId===id)setSelectedId("baku");}} onSelect={selectCorridor} onPicking={setMapPicking}/>
       <SimulationWorkbench corridors={corridors}/>
       <TransportNetwork assets={assets} visible={visible} selected={selected} mode={transportMode} lifecycle={transportLifecycle} enabled={transportEnabled} onMode={setTransportMode} onLifecycle={setTransportLifecycle} onEnable={setTransportEnabled} onSelect={pickTransport}/>
@@ -140,6 +160,6 @@ export function AtlasWorkspace() {
       <AssetCatalog assets={assets} visible={visible} selected={selected} filter={statusFilter} onFilter={setStatusFilter} onSelect={pickAsset} onImport={importAssets} onClear={clearAssets}/>
       <section className="panel outcomes" aria-label="Illustrative model outcomes"><div className="outcome-heading"><div><span className="section-kicker">MODEL PREVIEW · {year}</span><h2>Selected outcomes</h2></div><StatusBadge>Illustrative inputs</StatusBadge></div><div className="outcome-grid"><div className="metric"><span>Annual capacity</span><strong>{result.capacity.toFixed(1)} <small>Mt/yr</small></strong><div className="metric-track"><span style={{width:`${result.capacity/40*100}%`}}/></div></div><div className="metric"><span>Annual throughput</span><strong className="metric-accent">{throughput.toFixed(1)} <small>Mt/yr</small></strong><div className="metric-track"><span className="mint" style={{width:`${throughput/40*100}%`}}/></div></div><div className="metric"><span>Unused capacity</span><strong>{(result.capacity-throughput).toFixed(1)} <small>Mt/yr</small></strong><div className="metric-caption"><ArrowDownRight size={15}/> {100-result.utilization}% unutilized</div></div></div></section>
     </main>
-    <footer className="footer"><span>ATLAS · Temporal intelligence release</span><span>Geographic preview: Natural Earth · Imported assertions unverified</span></footer>
+    <footer className="footer"><span>ATLAS · Network analytics release</span><span>Geographic preview: Natural Earth · Imported assertions unverified</span></footer>
   </div>;
 }
