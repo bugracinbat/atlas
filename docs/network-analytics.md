@@ -47,3 +47,7 @@ Default hypothetical rail and maritime graph from the four visible illustrative 
 ## Quality
 
 Unit fixtures cover exact versus crossing coordinates, shared intermediate vertices, parallel edges, shortest paths, omission isolation, scope, trust boundaries, zero/empty paths and temporal eligibility. Browser tests verify paths, analytical overlays and unchanged asset counts in both renderers, evidence restrictions, timeline recomputation and degree inspection. Phase 12 will add persistence/backend storage without changing these semantics.
+
+## Execution policy
+
+Large visible catalogs are analyzed in the browser worker; current scope, evidence, endpoints and omission form one cancellable request. Superseded paths are hidden. Smaller catalogs and fallback use the identical pure contract. Vertex degree rows are paginated (50 per page); no graph vertices are dropped. See [performance methodology](performance.md).

@@ -1,19 +1,26 @@
 "use client";
+import {useState,useMemo} from "react";
+import type {AnalysisMode} from "../hooks/use-network-analysis";
 import {Network,Route,GitFork,ChartNoAxesColumnIncreasing} from "lucide-react";
 import {NETWORK_VERSION,type NetworkGraph,type NetworkSummary,type NetworkPath,type NetworkScope,type NetworkEvidence} from "@/src/domain/network";
 import {SectionHeading} from "./ui";
 const number=(value:number)=>value.toLocaleString("en-US",{maximumFractionDigits:1});
 const signed=(value:number)=>value>0?`+${number(value)}`:number(value);
-type Props={graph:NetworkGraph;summary:NetworkSummary;scenario:NetworkSummary;scope:NetworkScope;evidence:NetworkEvidence;origin:string;destination:string;omission:string;baseline:NetworkPath|null;path:NetworkPath|null;highlight:boolean;onScope:(value:NetworkScope)=>void;onEvidence:(value:NetworkEvidence)=>void;onOrigin:(value:string)=>void;onDestination:(value:string)=>void;onOmission:(value:string)=>void;onHighlight:(value:boolean)=>void};
-export function NetworkAnalytics({graph,summary,scenario,scope,evidence,origin,destination,omission,baseline,path,highlight,onScope,onEvidence,onOrigin,onDestination,onOmission,onHighlight}:Props){
-  const options=[...graph.nodes].sort((a,b)=>a.label.localeCompare(b.label,"en")||a.id.localeCompare(b.id,"en"));
-  const candidates=[...new Map(graph.edges.filter(e=>e.status==="hypothetical").map(e=>[e.assetId,e.assetName])).entries()];
+type Props={analysisMode:AnalysisMode;graph:NetworkGraph;summary:NetworkSummary;scenario:NetworkSummary;scope:NetworkScope;evidence:NetworkEvidence;origin:string;destination:string;omission:string;baseline:NetworkPath|null;path:NetworkPath|null;highlight:boolean;onScope:(value:NetworkScope)=>void;onEvidence:(value:NetworkEvidence)=>void;onOrigin:(value:string)=>void;onDestination:(value:string)=>void;onOmission:(value:string)=>void;onHighlight:(value:boolean)=>void};
+export function NetworkAnalytics({analysisMode,graph,summary,scenario,scope,evidence,origin,destination,omission,baseline,path,highlight,onScope,onEvidence,onOrigin,onDestination,onOmission,onHighlight}:Props){
+  const options=useMemo(()=>[...graph.nodes].sort((a,b)=>a.label.localeCompare(b.label,"en")||a.id.localeCompare(b.id,"en")),[graph]);
+  const [degreePage,setDegreePage]=useState(0);
+  const pageSize=50,pageCount=Math.max(1,Math.ceil(summary.degrees.length/pageSize)),page=Math.min(degreePage,pageCount-1);
+  const degrees=summary.degrees.slice(page*pageSize,(page+1)*pageSize);
+  const candidates=useMemo(()=>[...new Map(graph.edges.filter(e=>e.status==="hypothetical").map(e=>[e.assetId,e.assetName])).entries()],[graph]);
   const metrics=[["Graph nodes",summary.nodes],["Segments",summary.edges],["Connected groups",summary.components],["Largest group",summary.largestComponent],["Structural bridges",summary.bridges],["Independent cycles",summary.cycleRank]] as const;
-  return <section className="panel network-panel" aria-label="Network analytics">
+  return <section className="panel network-panel" aria-label="Network analytics" data-analysis-mode={analysisMode} aria-busy={analysisMode==="pending"}>
     <SectionHeading icon={<Network size={18}/>} action={<span className="catalog-count">{NETWORK_VERSION}</span>}>Network analytics</SectionHeading>
     <div className="network-content">
       <p className="network-note">Analyze visible schematic geometry, not real routing or physical capacity. Only exact shared vertices connect; crossing lines and nearby endpoints do not.</p>
       <div className="network-filters"><label className="select-field">Network scope<select value={scope} onChange={e=>onScope(e.target.value as NetworkScope)}><option value="transport">Rail + maritime (assumed transfer)</option><option value="rail">Rail only</option><option value="maritime">Maritime only</option><option value="energy">Energy geometry only</option></select></label><label className="select-field">Graph evidence<select value={evidence} onChange={e=>onEvidence(e.target.value as NetworkEvidence)}><option value="hypothetical">Hypothetical only</option><option value="mixed">Hypothetical + documented schematics</option></select></label></div>
+      {analysisMode==="pending"?<p className="network-note" role="status">Calculating network in background…</p>:analysisMode==="error"?<p role="alert" className="model-error">Network calculation failed. Change the network filters to try again.</p>:<>
+      {analysisMode==="fallback"&&<p className="network-note" role="status">Background analysis unavailable; calculated locally.</p>}
       <div className="network-metrics">{metrics.map(([label,value])=><div key={label} className="network-metric"><span>{label}</span><strong>{number(value)}</strong></div>)}</div>
       <div className="network-grid">
         <div className="network-card"><h3><Route size={17}/> Schematic shortest path</h3>
@@ -27,7 +34,8 @@ export function NetworkAnalytics({graph,summary,scenario,scope,evidence,origin,d
           <p className="network-note">{omission?baseline&&path?`Path difference: ${signed(path.distanceKm-baseline.distanceKm)} km.`:baseline&&!path?"Baseline path becomes disconnected in the experiment.":"No baseline path for these vertices.":"Choose a fictional corridor to compare graph connectivity."} Original assets and selected year are unchanged; documented assets cannot be omitted.</p>
         </div>
       </div>
-      <details className="network-details"><summary><ChartNoAxesColumnIncreasing size={15}/> Vertex degree and centrality</summary><p className="network-note">Baseline unique neighbor count divided by possible neighbors. Structural bridges are individual segments whose deletion would split a graph component, not real-world bottlenecks. Parallel edges and independent cycles are retained.</p><div className="network-degree" role="region" aria-label="Scrollable degree table" tabIndex={0}><table><caption>Baseline vertex degree</caption><thead><tr><th scope="col">Vertex</th><th scope="col">Neighbors</th><th scope="col">Centrality</th></tr></thead><tbody>{summary.degrees.map(({node,neighbors,centrality})=><tr key={node.id}><th scope="row">{node.label}</th><td>{neighbors}</td><td><div className="network-bar"><span aria-hidden="true" style={{width:`${centrality*100}%`}}/>{number(centrality*100)}%</div></td></tr>)}</tbody></table>{!summary.nodes&&<p className="network-note">No eligible vertices.</p>}</div></details>
+      <details className="network-details"><summary><ChartNoAxesColumnIncreasing size={15}/> Vertex degree and centrality</summary><p className="network-note">Baseline unique neighbor count divided by possible neighbors. Structural bridges are individual segments whose deletion would split a graph component, not real-world bottlenecks. Parallel edges and independent cycles are retained.</p><div className="network-degree" role="region" aria-label="Scrollable degree table" tabIndex={0}><table><caption>Baseline vertex degree</caption><thead><tr><th scope="col">Vertex</th><th scope="col">Neighbors</th><th scope="col">Centrality</th></tr></thead><tbody>{degrees.map(({node,neighbors,centrality})=><tr key={node.id}><th scope="row">{node.label}</th><td>{neighbors}</td><td><div className="network-bar"><span aria-hidden="true" style={{width:`${centrality*100}%`}}/>{number(centrality*100)}%</div></td></tr>)}</tbody></table>{!summary.nodes&&<p className="network-note">No eligible vertices.</p>}</div>{pageCount>1&&<div className="network-pagination"><button type="button" className="secondary-button" disabled={page===0} onClick={()=>setDegreePage(page-1)}>Previous vertices</button><span role="status">Vertices {page*pageSize+1}–{Math.min((page+1)*pageSize,summary.degrees.length)} of {summary.degrees.length}</span><button type="button" className="secondary-button" disabled={page===pageCount-1} onClick={()=>setDegreePage(page+1)}>Next vertices</button></div>}</details>
+      </>}
       <p className="network-note">Temporal and layer filters define the visible graph. Future planning-stage geometry is included if visible; a shared vertex does not establish a verified transfer, interoperable energy network, service, or operational state. Unverified imports and draft geometry are excluded.</p>
     </div>
   </section>;

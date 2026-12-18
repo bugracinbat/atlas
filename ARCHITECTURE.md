@@ -103,8 +103,12 @@ The workspace owns mode, selected year and local schedules. The pure domain comp
 
 ## Network analytics
 
-A pure graph is derived from the committed visible line assets after temporal and existing layer filters. The workspace owns scope, evidence, endpoints, omission and overlay preference. Graph traversal and path results are memoized; hypothetical omission uses a detached adjacency while retaining baseline vertices. Both renderers consume a separate list of exact traversed segments, excluded from picking and asset counts. See [ADR 0012](docs/adr/0012-schematic-network-graph.md).
+A pure graph is derived from the committed visible line assets after temporal and existing layer filters. The workspace owns scope, evidence, endpoints, omission and overlay preference. Small graph analysis is memoized and larger requests use a cancellable module worker with the same pure contract; hypothetical omission uses a detached adjacency while retaining baseline vertices. Both renderers consume a separate list of exact traversed segments, excluded from picking and asset counts. See [ADR 0012](docs/adr/0012-schematic-network-graph.md).
 
 ## Persistence
 
 Phase 12 adds optional local Node-runtime route handlers and a durable SQLite repository. Committed inputs are canonicalized at save and restore; ephemeral state and derived output are not stored. Browser-session ownership and revision checks isolate records and reject stale mutations. No database is opened unless ATLAS_DB_PATH is set. See [ADR 0013](docs/adr/0013-local-workspace-persistence.md).
+
+## Performance and reliability
+
+Phase 13 isolates larger graph computation from the interaction thread and does not expose stale results while requests are pending. The renderer is draw-on-demand with geometry reuse, coalesced Canvas drawing and failure isolation. Workspace writes use a timeout and explicit recovery, not retries. CPU benchmarks and the initial JS budget are documented in [performance methodology](docs/performance.md) and [ADR 0014](docs/adr/0014-adaptive-analysis.md).

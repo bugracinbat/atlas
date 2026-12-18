@@ -499,3 +499,5 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .workspace-delete{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--amber);font-size:12px}
 @media(max-width:1000px){.workspace-library-controls{grid-template-columns:minmax(0,1fr) auto}}
 @media(max-width:550px){.workspace-library-content{padding:10px}.workspace-library-controls{grid-template-columns:1fr}.workspace-library-actions button{flex:1;justify-content:center}}
+
+.network-pagination { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:8px; color:var(--muted); font-size:12px; }

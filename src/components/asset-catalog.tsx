@@ -1,5 +1,5 @@
 "use client";
-import { useRef,useState } from "react";
+import { useMemo,useRef,useState } from "react";
 import { Database, Download, MapPin, Route, Search, Trash2, Upload } from "lucide-react";
 import { assetAnchor, assetLengthKm, categoryLabels, evidenceLabels, filterAssets, IMPORT_LIMITS, parseGeoJson, type Asset, type StatusFilter } from "@/src/domain/assets";
 import { transportCapacityLabel,transportLifecycleLabels } from "@/src/domain/transport";
@@ -11,16 +11,16 @@ export function AssetCatalog({assets,visible,selected,filter,onFilter,onSelect,o
   const [query,setQuery]=useState(""),[message,setMessage]=useState(""),[error,setError]=useState(""),[loading,setLoading]=useState(false);
   const revision=useRef(0);
   const imported=assets.filter(asset=>asset.source.kind==="import").length;
-  const matches=filterAssets(assets,query);
-  const visibleIds=new Set(visible.map(asset=>asset.id));
-  const length=selected?assetLengthKm(selected):null;
-  const anchor=selected?assetAnchor(selected):null;
+  const matches=useMemo(()=>filterAssets(assets,query),[assets,query]);
+  const visibleIds=useMemo(()=>new Set(visible.map(asset=>asset.id)),[visible]);
+  const length=useMemo(()=>selected?assetLengthKm(selected):null,[selected]);
+  const anchor=useMemo(()=>selected?assetAnchor(selected):null,[selected]);
   async function importFile(file:File|undefined){
     if(!file)return;const current=++revision.current;setError("");setMessage("");setLoading(true);
     try{
       if(file.size>IMPORT_LIMITS.bytes)throw new Error("File exceeds the 256 KiB import limit.");
       const parsed=parseGeoJson(await file.text());if(current!==revision.current)return;
-      onImport(parsed);setMessage(`Imported ${parsed.length} feature${parsed.length===1?"":"s"} from ${file.name}. Session only.`);
+      onImport(parsed);setMessage(`Imported ${parsed.length} feature${parsed.length===1?"":"s"} from ${file.name}. Local until workspace saved.`);
     }catch(problem){if(current===revision.current)setError(problem instanceof Error?problem.message:"Unable to import file.");}
     finally{if(current===revision.current)setLoading(false);}
   }
