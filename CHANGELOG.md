@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — Transportation networks
+- Seven curated rail, ferry and port references with dated lifecycle evidence, including a railway reported under construction.
+- Independent transport overlay, mode and lifecycle selectors, map-synchronized selection and explicit hidden state.
+- Source-specific capacity semantics and no precision claims for schematic routes or regional ports.
+- Transport specification, ADR 0007 and expanded unit and browser regression tests.
+
 ## 0.5.0 — Energy networks
 - Seven public-source energy features: six broad pipeline corridors and one regional export hub.
 - Separate curated evidence from user imports, dated lifecycles and capacity values with source-specific units and definitions.

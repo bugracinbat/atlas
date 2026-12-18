@@ -36,3 +36,7 @@ The bundled World Bank WDI snapshot includes 2025 nominal GDP and population, 20
 
 ## Energy observations
 The curated snapshot contains dated public-source capacity and lifecycle observations, not live data. Geometry is a schematic and capacity units/bases cannot be combined arbitrarily. See [energy network specification](energy-networks.md) for source links, dates and limitations.
+
+## Transportation snapshot
+
+Rail, ferry and regional port metadata is curated from dated public operator, government and World Bank sources. Published capacity is not freight throughput; no schedules or surveyed locations are supplied. See [transportation networks](transportation-networks.md).

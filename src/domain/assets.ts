@@ -1,4 +1,5 @@
 import { geoDistance, geoInterpolate } from "d3-geo";
+import type { TransportFacts } from "./transport";
 import type { EnergyFacts } from "./energy";
 import { hubs, illustrativeRoutes, type Coordinates, type LayerSettings } from "./scenario";
 
@@ -14,6 +15,7 @@ export type Asset = {
   declaredStatus:DeclaredStatus|null;country:string|null;
   source:{kind:"built-in"|"import"|"curated";label:string;url:string|null};
   energy?:EnergyFacts;
+  transport?:TransportFacts;
 };
 export type StatusFilter="all"|EvidenceStatus;
 export const evidenceLabels:Record<EvidenceStatus,string>={reference:"Reference point",hypothetical:"Hypothetical",unverified:"Unverified",sourced:"Documented"};
@@ -21,7 +23,7 @@ export const categoryLabels:Record<AssetCategory,string>={energy:"Energy",rail:"
 export const evidenceColors:Record<EvidenceStatus,string>={reference:"#67e8f9",hypothetical:"#fbbf24",unverified:"#c4a5fd",sourced:"#55e0ad"};
 export const mapStyles={reference:{color:evidenceColors.reference,dash:[8,5]},hypothetical:{color:evidenceColors.hypothetical,dash:[8,5]},unverified:{color:evidenceColors.unverified,dash:[3,6]},sourced:{color:evidenceColors.sourced,dash:[]},proposed:{color:"#6da9ff",dash:[10,5]}} as const;
 export type MapStyleKey=keyof typeof mapStyles;
-export function assetStyleKey(asset:Asset):MapStyleKey{return asset.status==="sourced"&&asset.energy?.reportedLifecycle==="proposed"?"proposed":asset.status;}
+export function assetStyleKey(asset:Asset):MapStyleKey{return asset.status==="sourced"&&(asset.energy?.reportedLifecycle==="proposed"||asset.transport?.reportedLifecycle==="proposed")?"proposed":asset.status;}
 export const IMPORT_LIMITS={bytes:262144,features:100,positions:2000} as const;
 export const EARTH_RADIUS_KM=6371.0088;
 
@@ -34,7 +36,7 @@ export const builtInAssets:Asset[]=[
 ];
 export function filterAssets(assets:readonly Asset[],query:string){
   const value=query.trim().toLocaleLowerCase("en");
-  return assets.filter(asset=>[asset.name,asset.country,categoryLabels[asset.category],evidenceLabels[asset.status],asset.source.label,asset.energy?.commodity,asset.energy?.direction].filter(Boolean).join(" ").toLocaleLowerCase("en").includes(value));
+  return assets.filter(asset=>[asset.name,asset.country,categoryLabels[asset.category],evidenceLabels[asset.status],asset.source.label,asset.energy?.commodity,asset.energy?.direction,asset.transport?.mode,asset.transport?.corridor].filter(Boolean).join(" ").toLocaleLowerCase("en").includes(value));
 }
 export function visibleAssets(assets:readonly Asset[],layers:LayerSettings,status:StatusFilter){
   return assets.filter(asset=>layers[asset.category]&&(status==="all"||asset.status===status));

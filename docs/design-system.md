@@ -42,3 +42,6 @@ The country workspace includes an explicit asset/country selection mode, native 
 
 ## Energy network explorer
 The energy explorer uses labeled selectors, source-dated lifecycle and capacity cards, visible/hidden state, and a dedicated evidence legend. Capacity is shown with original units and source dates. Selection and filtering remain keyboard-operable; the responsive detail view stacks below the catalog.
+
+
+The transportation explorer reuses the evidence panel layout and semantic map palette, with mode-specific icons, a separate overlay switch and explicit hidden selections. Documented projects in construction use the blue dashed style.
