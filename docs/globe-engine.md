@@ -48,3 +48,6 @@ Natural Earth generalized data is redistributed via world-atlas. Decorative shad
 
 ## Country picking and thematic layers
 Country mode uses raycast intersection with the unit sphere then spherical containment in local 1:110m geometry; Canvas uses inverse projection with orthographic disk exclusion. An explicit mode avoids competing asset and polygon targets. Overlay colors and selected outline are drawn to a separate transparent texture, reused and disposed with the other textures. Both renderers consume the same fixed bins and numeric country IDs.
+
+## Energy styling
+The shared asset-style registry distinguishes sourced operational schematics (green solid), sourced planned schematics (blue dashed), hypothetical and unverified assets. WebGL reuses per-style materials and disposes them with the engine; Canvas uses the corresponding line dashes and color. All filters are applied upstream of rendering.

@@ -223,3 +223,25 @@ select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .country-bar .metric-track{height:8px}.country-bar .metric-track span{transition:width .18s ease}
 @media(max-width:850px){.country-grid{grid-template-columns:1fr}.country-profile{border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:520px){.country-profile,.country-compare,.country-toolbar{padding:11px}.country-toolbar .select-field{max-width:none;min-width:140px}.country-metric{padding:8px}}
+/* Phase 5: schematic energy network explorer. */
+.legend-line.documented-line{border-color:#55e0ad;border-top-style:solid}
+.legend-line.documented-proposal{border-color:#6da9ff;border-top-style:dashed}
+.evidence-chip.sourced{color:#7aefbd;background:#55e0ad13}
+.energy-toolbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.energy-toolbar .select-field{flex:1;min-width:145px;max-width:220px}
+.energy-toolbar .secondary-button[aria-pressed=true]{background:#153e38;color:#97f4d2;border-color:#338a72}
+.energy-toolbar .asset-notice{flex:1;min-width:200px;margin:0;line-height:1.5}
+.energy-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.energy-list{display:grid;align-content:start;gap:4px;padding:13px 16px;border-right:1px solid var(--line);max-height:320px;overflow:auto}
+.energy-detail{padding:14px 16px;min-width:0}
+.energy-detail .detail-title{margin-top:0}
+.energy-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.energy-facts>div{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);background:var(--panel-deep);border-radius:6px;padding:10px;min-width:0}
+.energy-facts span,.energy-facts small{color:var(--muted);font-size:11px;line-height:1.4}
+.energy-facts strong{font-size:13px;line-height:1.4;overflow-wrap:anywhere;color:var(--cyan-bright)}
+.energy-sources{display:grid;gap:5px;font-size:11px;color:var(--muted)}
+.energy-sources a{color:var(--cyan-bright);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+@media(max-width:850px){.energy-grid{grid-template-columns:1fr}.energy-list{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:520px){.energy-toolbar,.energy-list,.energy-detail{padding:11px}.energy-toolbar .select-field{min-width:130px;max-width:none}.energy-facts>div{padding:8px}}
+.energy-summary{margin-top:12px;display:grid;gap:8px;color:var(--muted);font-size:12px;justify-items:start}
+.energy-summary .secondary-button{white-space:normal}

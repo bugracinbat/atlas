@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { assetAnchor, distanceKm, evidenceColors, type Asset, type EvidenceStatus } from "@/src/domain/assets";
+import { assetAnchor, distanceKm, mapStyles, assetStyleKey, type Asset, type MapStyleKey } from "@/src/domain/assets";
 import { clampZoom, fitDistance, GLOBE_CENTER, greatCirclePoints, toCartesian, ZOOM_LIMITS } from "./sphere";
 import { countryAt,countryCenter } from "./countries";
 import type { CountryOverlay } from "@/src/domain/countries";
@@ -41,10 +41,11 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
   const atmosphere=new THREE.Mesh(sphere,rimMaterial);atmosphere.scale.setScalar(1.045);scene.add(atmosphere);
   const assetGroup=new THREE.Group();scene.add(assetGroup);
   const pinGeometry=new THREE.SphereGeometry(.014,12,8);
-  const markerMaterials=Object.fromEntries(Object.entries(evidenceColors).map(([status,color])=>[status,new THREE.MeshBasicMaterial({color})])) as Record<EvidenceStatus,THREE.MeshBasicMaterial>;
-  const lineMaterials=Object.fromEntries(Object.entries(evidenceColors).map(([status,color])=>[status,new THREE.LineDashedMaterial({color,dashSize:status==="unverified"?.006:.018,gapSize:.011})])) as Record<EvidenceStatus,THREE.LineDashedMaterial>;
+  const markerMaterials=Object.fromEntries(Object.entries(mapStyles).map(([status,style])=>[status,new THREE.MeshBasicMaterial({color:style.color})])) as Record<MapStyleKey,THREE.MeshBasicMaterial>;
+  const lineMaterials=Object.fromEntries(Object.entries(mapStyles).map(([status,style])=>[status,new THREE.LineDashedMaterial({color:style.color,dashSize:style.dash.length?style.dash[0]*.002:10,gapSize:style.dash.length?.011:0})])) as Record<MapStyleKey,THREE.LineDashedMaterial>;
   const selectedPinMaterial=new THREE.MeshBasicMaterial({color:0xf1faff});
   const selectedLineMaterial=new THREE.LineDashedMaterial({color:0xffffff,dashSize:.018,gapSize:.011});
+  const selectedSolidMaterial=new THREE.LineDashedMaterial({color:0xffffff,dashSize:10,gapSize:0});
   type RenderedAsset={asset:Asset;object:THREE.Mesh<THREE.SphereGeometry,THREE.MeshBasicMaterial>|THREE.Line<THREE.BufferGeometry,THREE.LineDashedMaterial>};
   const rendered=new Map<string,RenderedAsset>();
   const ringGeometry=new THREE.RingGeometry(.021,.027,32),ringMaterial=new THREE.MeshBasicMaterial({color:0x22d3ee,side:THREE.DoubleSide,transparent:true,opacity:.9});
@@ -53,7 +54,7 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
   function addAsset(asset:Asset){
     let object:RenderedAsset["object"];
     if(asset.geometry.type==="Point"){
-      const marker=new THREE.Mesh(pinGeometry,markerMaterials[asset.status]);marker.position.copy(vector(toCartesian(asset.geometry.coordinates,1.023)));object=marker;
+      const marker=new THREE.Mesh(pinGeometry,markerMaterials[assetStyleKey(asset)]);marker.position.copy(vector(toCartesian(asset.geometry.coordinates,1.023)));object=marker;
     }else{
       const coordinates=asset.geometry.coordinates;
       const points:THREE.Vector3[]=[];
@@ -63,7 +64,7 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
         const arc=greatCirclePoints(coordinates[i-1],coordinates[i],segments).map(vector);
         points.push(...(i===1?arc:arc.slice(1)));
       }
-      const geometry=new THREE.BufferGeometry().setFromPoints(points);const line=new THREE.Line(geometry,lineMaterials[asset.status]);line.computeLineDistances();object=line;
+      const geometry=new THREE.BufferGeometry().setFromPoints(points);const line=new THREE.Line(geometry,lineMaterials[assetStyleKey(asset)]);line.computeLineDistances();object=line;
     }
     object.userData.asset=asset;rendered.set(asset.id,{asset,object});assetGroup.add(object);
   }
@@ -117,8 +118,8 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
     selectedId=id;const selected=rendered.get(id);
     for(const entry of rendered.values()){
       const active=entry===selected;
-      if(entry.object instanceof THREE.Mesh){entry.object.material=active?selectedPinMaterial:markerMaterials[entry.asset.status];entry.object.scale.setScalar(active?1.25:1);}
-      else entry.object.material=active?selectedLineMaterial:lineMaterials[entry.asset.status];
+      if(entry.object instanceof THREE.Mesh){entry.object.material=active?selectedPinMaterial:markerMaterials[assetStyleKey(entry.asset)];entry.object.scale.setScalar(active?1.25:1);}
+      else entry.object.material=active?(assetStyleKey(entry.asset)==="sourced"?selectedSolidMaterial:selectedLineMaterial):lineMaterials[assetStyleKey(entry.asset)];
     }
     ring.visible=!!selected&&selected.asset.geometry.type==="Point";
     if(selected){
@@ -175,7 +176,7 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
     dispose(){if(disposed)return;disposed=true;cancelFocus();if(frame)cancelAnimationFrame(frame);observer.disconnect();controls.removeEventListener("change",onControlChange);controls.dispose();
       canvas.removeEventListener("pointerdown",onPointerDown);canvas.removeEventListener("pointerup",onPointerUp);canvas.removeEventListener("keydown",onKeyDown);canvas.removeEventListener("webglcontextlost",onContextLost);
       for(const entry of [...rendered.values()])removeAsset(entry);sphere.dispose();pinGeometry.dispose();ringGeometry.dispose();
-      material.dispose();boundaryMaterial.dispose();rimMaterial.dispose();ringMaterial.dispose();selectedPinMaterial.dispose();selectedLineMaterial.dispose();
+      material.dispose();boundaryMaterial.dispose();rimMaterial.dispose();ringMaterial.dispose();selectedPinMaterial.dispose();selectedLineMaterial.dispose();selectedSolidMaterial.dispose();
       for(const item of [...Object.values(markerMaterials),...Object.values(lineMaterials)])item.dispose();textures.base.dispose();textures.boundary.dispose();textures.thematic.dispose();thematicMaterial.dispose();renderer.dispose();scene.clear();
     },
   };

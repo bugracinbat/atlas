@@ -1,5 +1,5 @@
 export const layers = [
-  { id: "energy", label: "Energy", description: "Illustrative pipeline connections" },
+  { id: "energy", label: "Energy", description: "Documented schematic energy corridors and hypothetical links" },
   { id: "rail", label: "Rail", description: "Illustrative rail connections" },
   { id: "maritime", label: "Maritime", description: "Illustrative Caspian crossing" },
   { id: "ports", label: "Ports & hubs", description: "Selected geographic reference points" },

@@ -27,5 +27,5 @@ export default function GlobeViewport(props:Props){
   useEffect(()=>{engineRef.current?.setZoom(props.zoom);},[props.zoom]);
   const lastReset=useRef(props.resetKey);
   useEffect(()=>{if(lastReset.current!==props.resetKey){lastReset.current=props.resetKey;engineRef.current?.reset();}},[props.resetKey]);
-  return <canvas ref={canvasRef} className="globe-canvas" data-engine="webgl" role="img" tabIndex={0} aria-label="Interactive 3D globe. Drag to rotate, scroll or pinch to zoom, or use arrow keys. Amber links are hypothetical; violet assets are unverified. Use the map selection controls or select a feature or country from the workspace." />;
+  return <canvas ref={canvasRef} className="globe-canvas" data-engine="webgl" role="img" tabIndex={0} aria-label="Interactive 3D globe. Drag to rotate, scroll or pinch to zoom, or use arrow keys. Green energy links are documented operational, dashed blue links documented planned, amber hypothetical and violet unverified. Energy geometry is schematic. Use the map selection controls or select a feature or country from the workspace." />;
 }

@@ -2,6 +2,7 @@
 import { useRef,useState } from "react";
 import { Database, Download, MapPin, Route, Search, Trash2, Upload } from "lucide-react";
 import { assetAnchor, assetLengthKm, categoryLabels, evidenceLabels, filterAssets, IMPORT_LIMITS, parseGeoJson, type Asset, type StatusFilter } from "@/src/domain/assets";
+import { capacityLabel,energyStatus,energyStatusLabels } from "@/src/domain/energy";
 import { SectionHeading } from "./ui";
 
 type Props={assets:readonly Asset[];visible:readonly Asset[];selected:Asset|null;filter:StatusFilter;onFilter:(status:StatusFilter)=>void;onSelect:(asset:Asset)=>void;onImport:(assets:Asset[])=>void;onClear:()=>void};
@@ -39,7 +40,7 @@ export function AssetCatalog({assets,visible,selected,filter,onFilter,onSelect,o
       <div className="catalog-list-column">
         <div className="catalog-filters">
           <label className="search-field"><Search size={16}/><input aria-label="Filter catalog" placeholder="Search all features" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-          <label className="select-field"><span>Map status</span><select value={filter} onChange={event=>onFilter(event.target.value as StatusFilter)}><option value="all">All statuses</option><option value="reference">Reference points</option><option value="hypothetical">Hypothetical</option><option value="unverified">Unverified</option></select></label>
+          <label className="select-field"><span>Map status</span><select value={filter} onChange={event=>onFilter(event.target.value as StatusFilter)}><option value="all">All statuses</option><option value="reference">Reference points</option><option value="sourced">Documented</option><option value="hypothetical">Hypothetical</option><option value="unverified">Unverified</option></select></label>
         </div>
         <div className="catalog-list" aria-label="Catalog features">
           {matches.length?matches.map(asset=><button type="button" key={asset.id} className={`catalog-row ${selected?.id===asset.id?"selected":""}`} aria-pressed={selected?.id===asset.id} onClick={()=>onSelect(asset)}>
@@ -54,11 +55,11 @@ export function AssetCatalog({assets,visible,selected,filter,onFilter,onSelect,o
         {!visibleIds.has(selected.id)&&<p className="asset-notice">Hidden on map by current layer or status filters.</p>}
         <dl><div><dt>Category</dt><dd>{categoryLabels[selected.category]}</dd></div><div><dt>Geometry</dt><dd>{selected.geometry.type}</dd></div>
           {selected.declaredStatus&&<div><dt>Declared lifecycle</dt><dd>{selected.declaredStatus}</dd></div>}
-          <div><dt>{selected.geometry.type==="Point"?"Coordinates":"Midpoint"}</dt><dd className="mono-value">{anchor!.map(value=>value.toFixed(4)).join(", ")}</dd></div>
-          {length!==null&&<div><dt>Approx. surface length</dt><dd className="mono-value">{length.toLocaleString("en-US",{maximumFractionDigits:1})} km</dd></div>}
+          {!selected.energy&&<div><dt>{selected.geometry.type==="Point"?"Coordinates":"Midpoint"}</dt><dd className="mono-value">{anchor!.map(value=>value.toFixed(4)).join(", ")}</dd></div>}
+          {length!==null&&!selected.energy&&<div><dt>Approx. surface length</dt><dd className="mono-value">{length.toLocaleString("en-US",{maximumFractionDigits:1})} km</dd></div>}
           <div><dt>Source</dt><dd>{selected.source.label}</dd></div>
-          {selected.source.url&&<div><dt>Declared source URL</dt><dd className="source-url">{selected.source.url}</dd></div>}
-        </dl>{selected.geometry.type==="LineString"&&<p className="asset-notice">Spherical length of supplied vertices, not surveyed infrastructure length or travel distance.</p>}
+          {selected.source.url&&selected.source.kind!=="curated"&&<div><dt>Declared source URL</dt><dd className="source-url">{selected.source.url}</dd></div>}
+        </dl>{selected.energy&&<div className="energy-summary"><p>{energyStatusLabels[energyStatus(selected)]} · {capacityLabel(selected.energy.capacity)}</p><a className="secondary-button" href="#energy-network">View energy source and capacity details</a></div>} {selected.geometry.type==="LineString"&&!selected.energy&&<p className="asset-notice">Spherical length of supplied vertices, not surveyed infrastructure length or travel distance.</p>}
           {selected.status==="unverified"&&<p className="asset-notice unverified-note">Imported lifecycle and source are user assertions, not independently verified.</p>}
         </>:<p className="catalog-empty">Choose a feature to inspect its source and geometry.</p>}
       </div>

@@ -8,7 +8,7 @@
 - Hub coordinates in the domain module are approximate reference city locations for the illustrative scenario. They have not been independently validated as asset coordinates.
 
 ## Scenario data status
-Every built-in connection is a hypothetical link between reference hubs. Local imported GeoJSON can declare existing or proposed assets, but such declarations are unverified, regardless of supplied source. A city-to-city great-circle line on the sphere is not a real rail alignment, pipeline route or navigational course. There is no evidence that the depicted routes exist, have permits or are economically viable. The current catalog records declared source, URL and lifecycle status; later verified datasets need explicit provenance, geometry precision, observation dates and evidence verification.
+Every original illustrative connection is a hypothetical link between reference hubs. Local imported GeoJSON can declare existing or proposed assets, but such declarations are unverified, regardless of supplied source. A city-to-city great-circle line on the sphere is not a real rail alignment, pipeline route or navigational course. There is no evidence that the depicted routes exist, have permits or are economically viable. The current catalog records declared source, URL and lifecycle status; later verified datasets need explicit provenance, geometry precision, observation dates and evidence verification.
 
 ## Model: throughput preview v0
 Inputs: annual capacity C in million metric tonnes per year (Mt/yr); utilization U in percent.
@@ -33,3 +33,6 @@ ATLAS sums great-circle distances between supplied LineString vertices using a m
 
 ## Country observations
 The bundled World Bank WDI snapshot includes 2025 nominal GDP and population, 2024 surface area and derived same-year GDP per capita, across nine countries only. Observation year and retrieval date are separate from the hypothetical scenario year. See [country intelligence](country-intelligence.md) for source URLs, attribution, precision and coverage.
+
+## Energy observations
+The curated snapshot contains dated public-source capacity and lifecycle observations, not live data. Geometry is a schematic and capacity units/bases cannot be combined arbitrarily. See [energy network specification](energy-networks.md) for source links, dates and limitations.

@@ -4,3 +4,5 @@ ATLAS Phase 3 uses local client-side state, bundled geographic data and optional
 Report vulnerabilities privately to the repository owner via GitHub's private vulnerability reporting if enabled. Otherwise request a private contact channel; do not disclose exploit details publicly. Keep dependencies locked, avoid committing environment files, minimize workflow permissions and validate all future data imports. Future persistence and authentication require a documented threat model before deployment.
 
 Country indicator data is bundled; source links are fixed HTTPS attribution destinations, not runtime ingestion targets. No external provider credentials or user-location data is required. Missing observations remain explicit.
+
+Curated energy source URLs are fixed attribution links. GeoJSON imports cannot create curated status or trusted energy metadata; unfamiliar properties are ignored. The dataset contains only broad regional schematics and dated public observations, no sensitive facility coordinates or operational telemetry.

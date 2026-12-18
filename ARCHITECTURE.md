@@ -3,7 +3,7 @@
 ## Goals
 ATLAS separates an interactive geographic workspace from domain modeling, scenario evaluation and (eventually) server-side spatial storage. A reviewer should be able to inspect model assumptions without understanding rendering implementation.
 
-## Phase 4 boundaries
+## Phase 5 boundaries
 
 | Module | Responsibility | Dependencies |
 | --- | --- | --- |
@@ -18,6 +18,8 @@ ATLAS separates an interactive geographic workspace from domain modeling, scenar
 | `src/domain/countries.ts` | Dated WDI provider, indicator values, bins and comparison | No framework |
 | `src/geospatial/countries.ts` | Numeric country IDs, centroids and spherical containment | D3, TopoJSON |
 | `src/components/country-intelligence.tsx` | Country chooser, profiles, map indicator and comparison | React, domain |
+| `src/domain/energy.ts` | Curated dated energy data, capacity contracts and filters | Domain types |
+| `src/components/energy-network.tsx` | Energy filtering, map integration and source inspector | React, domain |
 | `src/domain/scenario.ts` | Reference data, types, search and pure throughput evaluation | No framework |
 | `src/styles/tokens.css` | Semantic color and sizing values | CSS |
 
@@ -61,3 +63,6 @@ The current catalog has no authoritative asset status, route feasibility, snappi
 
 ## Country intelligence
 The dated WDI provider remains independent of draft/applied scenario state. Both renderers share country mode, selection ID and map indicator, with geometry picking from the same 1:110m country topology. WebGL converts a raycast hit back to longitude/latitude; Canvas inverts its projection. A third texture is updated only when the country/indicator changes and disposed on unmount. Explicit missing data cannot become zero. See [ADR 0005](docs/adr/0005-country-snapshot.md).
+
+## Energy network
+Curated energy records share the asset contract but add provenance-bound capacity and lifecycle fields; imported features never receive those fields. The workspace intersects energy-only filters with map layer/status filters and feeds the same immutable visible list to both renderers. Shared style keys keep documented planned/operational distinct. Energy facts are not connected to scenario calculations. See [ADR 0006](docs/adr/0006-energy-evidence.md).
