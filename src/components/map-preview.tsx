@@ -7,6 +7,8 @@ import type { GeometryCollection, Topology } from "topojson-specification";
 import worldData from "world-atlas/countries-110m.json";
 import type { Coordinates } from "@/src/domain/scenario";
 import { assetAnchor, evidenceColors, type Asset } from "@/src/domain/assets";
+import { countryAt,countryCenter } from "@/src/geospatial/countries";
+import { countryColor,type CountryOverlay } from "@/src/domain/countries";
 import { GLOBE_CENTER } from "@/src/geospatial/sphere";
 
 const world = worldData as unknown as Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
@@ -20,12 +22,14 @@ const countryNames: {name:string; at: Coordinates}[] = [
   {name:"TURKMENISTAN",at:[58,38.9]},{name:"UZBEKISTAN",at:[64,42.4]},{name:"IRAQ",at:[43,33.3]},
   {name:"UKRAINE",at:[31,48]},{name:"SYRIA",at:[38,35]},{name:"ARMENIA",at:[44.5,39.6]},
 ];
-type MapProps = { assets:readonly Asset[];boundaries:boolean;view:"region"|"globe";zoom:number;selected:Asset|null;resetKey:number;onSelect:(asset:Asset)=>void };
-export function MapPreview({ assets,boundaries,view,zoom,selected,resetKey,onSelect }: MapProps) {
+type MapProps = { assets:readonly Asset[];boundaries:boolean;view:"region"|"globe";zoom:number;selected:Asset|null;resetKey:number;countryId:string|null;overlay:CountryOverlay;onCountry:(id:string)=>void;onSelect:(asset:Asset)=>void };
+export function MapPreview({ assets,boundaries,view,zoom,selected,resetKey,countryId,overlay,onCountry,onSelect }: MapProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointsRef=useRef<{asset:Asset;x:number;y:number}[]>([]);
   const linesRef=useRef<{asset:Asset;path:Path2D}[]>([]);
-  const centerRef=useRef<Coordinates>(selected?assetAnchor(selected):GLOBE_CENTER);
+  const centerRef=useRef<Coordinates>((countryId?countryCenter(countryId):null)??(selected?assetAnchor(selected):GLOBE_CENTER));
+  const lastCountry=useRef(countryId);
+  const inverseRef=useRef<((x:number,y:number)=>Coordinates|null)|null>(null);
   const lastSelected=useRef(selected?.id);const lastReset=useRef(resetKey);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,6 +37,7 @@ export function MapPreview({ assets,boundaries,view,zoom,selected,resetKey,onSel
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     if(lastSelected.current!==selected?.id){lastSelected.current=selected?.id;if(selected)centerRef.current=assetAnchor(selected);}
+    if(lastCountry.current!==countryId){lastCountry.current=countryId;const center=countryId?countryCenter(countryId):selected?assetAnchor(selected):null;if(center)centerRef.current=center;}
     if(lastReset.current!==resetKey){lastReset.current=resetKey;centerRef.current=GLOBE_CENTER;}
     function draw() {
       if (!canvas || !ctx) return;
@@ -45,6 +50,7 @@ export function MapPreview({ assets,boundaries,view,zoom,selected,resetKey,onSel
       const projection = view === "region"
         ? geoMercator().center(center).translate([width*.5,height*.51]).scale(Math.min(width/1.03,height/.58)*zoom)
         : geoOrthographic().rotate([-center[0],-center[1]]).translate([width*.5,height*.5]).scale(Math.min(width,height)*.44*zoom).clipAngle(90);
+      inverseRef.current=(x,y)=>{if(view==="globe"&&Math.hypot(x-width*.5,y-height*.5)>Math.min(width,height)*.44*zoom)return null;const point=projection.invert?.([x,y]);return point&&point.every(Number.isFinite)?point:null;};
       const path = geoPath(projection,ctx);
       const visible = (p: Coordinates) => view === "region" || geoDistance(center,p) < Math.PI/2;
       const trace = (shape: Parameters<typeof path>[0], fill?: string, stroke?: string, weight=1) => {
@@ -60,6 +66,7 @@ export function MapPreview({ assets,boundaries,view,zoom,selected,resetKey,onSel
       trace(land,"#193b42","#48717a",.7);
       const colors=["#1b3d43","#203f45","#29484a","#1e3941","#244247","#253d41"];
       if(boundaries) countries.forEach((country: Feature<Geometry,GeoJsonProperties>,i:number)=>trace(country,colors[i%colors.length]));
+      countries.forEach(country=>{const id=String(country.id),color=countryColor(id,overlay),active=id===countryId;if(color||active)trace(country,color??(overlay==="none"?"#297d97":undefined),active?"#f0fdff":undefined,active?2:1);});
       if(boundaries)trace(borders,undefined,"#73929a9c",.65);
       trace(grid,undefined,"#8ab5b516",.6);
       if(view==="region" && width>=560) {
@@ -92,11 +99,11 @@ export function MapPreview({ assets,boundaries,view,zoom,selected,resetKey,onSel
         let ty=y-11;if(placed.some(o=>Math.abs(o.y-ty)<14&&Math.abs(o.x-labelX)<(o.width+w)/2+8))ty=y+19;
         placed.push({x:labelX,y:ty,width:w});ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#06101be0";ctx.strokeText(asset.name,labelX,ty);ctx.fillStyle="#e3f8fb";ctx.fillText(asset.name,labelX,ty);
       }
-      canvas.dataset.visibleAssets=String(assets.length);
+      canvas.dataset.visibleAssets=String(assets.length);canvas.dataset.country=countryId??"";canvas.dataset.overlay=overlay;
       const vignette=ctx.createRadialGradient(width*.5,height*.5,Math.min(width,height)*.23,width*.5,height*.5,Math.max(width,height)*.67);
       vignette.addColorStop(0,"#00000000");vignette.addColorStop(1,"#030a1355");ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
     }
     const observer=new ResizeObserver(draw);observer.observe(canvas);draw();return()=>observer.disconnect();
-  },[assets,boundaries,view,zoom,selected,resetKey]);
-  return <canvas ref={canvasRef} className="map-canvas" role="img" aria-label="Cartographic preview of the Trans-Caspian region. Dashed amber links are hypothetical; violet assets are unverified. Select features from the searchable catalog." onClick={event=>{const bounds=event.currentTarget.getBoundingClientRect();const x=event.clientX-bounds.left,y=event.clientY-bounds.top;const point=pointsRef.current.find(p=>Math.hypot(p.x-x,p.y-y)<14);if(point){onSelect(point.asset);return;}const ctx=event.currentTarget.getContext("2d");if(!ctx)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=12;ctx.setLineDash([]);const line=linesRef.current.find(item=>ctx.isPointInStroke(item.path,x,y));ctx.restore();if(line)onSelect(line.asset);}}/>;
+  },[assets,boundaries,view,zoom,selected,resetKey,countryId,overlay]);
+  return <canvas ref={canvasRef} className="map-canvas" role="img" aria-label="Cartographic preview of the Trans-Caspian region. Dashed amber links are hypothetical; violet assets are unverified. Select features from the searchable catalog." onClick={event=>{const bounds=event.currentTarget.getBoundingClientRect();const x=event.clientX-bounds.left,y=event.clientY-bounds.top;if(countryId){const position=inverseRef.current?.(x,y);const id=position?countryAt(position):null;if(id)onCountry(id);return;}const point=pointsRef.current.find(p=>Math.hypot(p.x-x,p.y-y)<14);if(point){onSelect(point.asset);return;}const ctx=event.currentTarget.getContext("2d");if(!ctx)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=12;ctx.setLineDash([]);const line=linesRef.current.find(item=>ctx.isPointInStroke(item.path,x,y));ctx.restore();if(line)onSelect(line.asset);}}/>;
 }

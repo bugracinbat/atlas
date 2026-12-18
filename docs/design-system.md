@@ -36,3 +36,6 @@ Desktop: layers, central map, scenario panel. Tablet: map above two side panels.
 
 ## Extension rules
 Use semantic tokens rather than arbitrary hardcoded colors in new controls. Distinguish existing, proposed and unverified asset statuses using more than color. Every new interactive feature needs a meaningful label, an intentional empty/error state when relevant, and browser coverage.
+
+## Country intelligence
+The country workspace includes an explicit asset/country selection mode, native country/indicator selectors, dated metric cards with source links, fixed-bin swatches with text ranges, a no-data state, and paired relative bars with numeric labels. The layout stacks at tablet widths, and labels remain available without color or pointer input.

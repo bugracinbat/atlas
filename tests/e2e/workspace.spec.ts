@@ -112,3 +112,58 @@ test("GeoJSON import validates atomically, filters and renders in both views",as
   await expect(map).toHaveAttribute("data-visible-assets","13");
   await expect(detail.getByRole("heading",{name:"Baku"})).toBeVisible();
 });
+
+test("country intelligence displays dated data, comparison and missing values",async({page})=>{
+  await page.goto("/");
+  const panel=page.getByLabel("Country intelligence",{exact:true});
+  const profile=panel.getByLabel("Country profile");
+  await expect(profile.getByRole("heading",{name:"Türkiye"})).toBeVisible();
+  await expect(profile.getByText("$1.6T",{exact:true})).toBeVisible();
+  await expect(profile.getByText("2024 · World Bank WDI",{exact:true})).toBeVisible();
+  const compare=panel.getByLabel("Country comparison");
+  await expect(compare.locator(".country-bars").getByText("Kazakhstan",{exact:true})).toBeVisible();
+  await panel.getByLabel("Comparison metric").selectOption("population");
+  await expect(compare.getByText("20,843,754",{exact:true})).toBeVisible();
+  await panel.getByLabel("Explore country").selectOption("398");
+  await expect(compare.getByText("Choose a different country to compare.")).toBeVisible();
+  await panel.getByLabel("Explore country").selectOption("840");
+  await expect(profile.getByText("No snapshot data",{exact:true})).toBeVisible();
+  await expect(compare.getByText("No data",{exact:true})).toBeVisible();
+  await panel.getByLabel("Explore country").selectOption("031");
+  await expect(profile.getByRole("heading",{name:"Azerbaijan"})).toBeVisible();
+  await page.getByRole("slider",{name:"Scenario year"}).focus();
+  await page.getByRole("slider",{name:"Scenario year"}).press("End");
+  await expect(profile.getByText("10,246,996",{exact:true})).toBeVisible();
+});
+
+test("country mode and thematic layer synchronize across globe and regional view",async({page})=>{
+  await page.goto("/");
+  const globe=page.getByRole("img",{name:/Interactive 3D globe/});
+  await expect(globe).toHaveAttribute("data-camera",/^-?[0-9.]+,/);
+  await page.getByLabel("Explore country").selectOption("792");
+  await page.getByLabel("Map indicator").selectOption("gdp");
+  await expect(globe).toHaveAttribute("data-country","792");
+  await expect(globe).toHaveAttribute("data-overlay","gdp");
+  await expect(page.getByLabel("Indicator legend").getByText("No snapshot data")).toBeVisible();
+  // Reset points the camera at [48E, 41N], within Azerbaijan.
+  await page.getByRole("button",{name:"Reset map view"}).click();
+  await expect.poll(async()=>{
+    const camera=(await globe.getAttribute("data-camera"))!.split(",").map(Number);
+    return Math.abs(Math.atan2(-camera[2],camera[0])*180/Math.PI-48)<.02;
+  }).toBe(true);
+  await globe.click();
+  await expect(page.getByLabel("Explore country")).toHaveValue("031");
+  await page.getByRole("button",{name:"Region",exact:true}).click();
+  const map=page.getByRole("img",{name:/Cartographic preview/});
+  await expect(map).toHaveAttribute("data-country","031");
+  await expect(map).toHaveAttribute("data-overlay","gdp");
+  await page.getByLabel("Explore country").selectOption("398");
+  await expect(map).toHaveAttribute("data-country","398");
+  await page.getByRole("button",{name:"Reset map view"}).click();
+  const position=await map.evaluate(el=>({x:el.clientWidth*.5,y:el.clientHeight*.51}));
+  await map.click({position});
+  await expect(page.getByLabel("Explore country")).toHaveValue("031");
+  await page.getByRole("button",{name:"Assets",exact:true}).click();
+  await expect(map).toHaveAttribute("data-country","");
+  await expect(map).toHaveAttribute("data-overlay","gdp");
+});

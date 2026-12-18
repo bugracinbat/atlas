@@ -1,4 +1,4 @@
-# Globe engine (Phase 2)
+# Globe engine
 
 ATLAS now renders a real 3D sphere through Three.js WebGL, while retaining the Canvas 2D map. It does not include measured terrain, satellite imagery, live data, or a geodetic ellipsoid.
 
@@ -31,7 +31,7 @@ Longitude/latitude are decimal degrees. The sphere has a unit radius; longitude 
 - The regional 2D map remains selectable; unsupported WebGL, shader errors or context loss activate a labeled orthographic fallback with retry.
 
 ## Rendering safeguards
-- 2,048 × 1,024 texture resolution cap; separate boundary texture.
+- 2,048 × 1,024 texture resolution cap; separate boundary and thematic indicator textures.
 - Device pixel ratio capped at 1.5 for WebGL.
 - Shared marker geometry and evidence-based materials, bounded import positions, angularly sampled great-circle segments. Unchanged asset objects survive filter updates; removed geometries are disposed.
 - Event-driven rendering rather than a permanent animation loop.
@@ -45,3 +45,6 @@ The canvas describes controls and the hypothetical status; hub search and scenar
 
 ## Source and limitations
 Natural Earth generalized data is redistributed via world-atlas. Decorative shading is not observed terrain. The globe is a unit sphere, so it is not a precision GIS measurement system. Future phases may evaluate licensed terrain tiles, geodesic calculations and validated assets if they serve product needs.
+
+## Country picking and thematic layers
+Country mode uses raycast intersection with the unit sphere then spherical containment in local 1:110m geometry; Canvas uses inverse projection with orthographic disk exclusion. An explicit mode avoids competing asset and polygon targets. Overlay colors and selected outline are drawn to a separate transparent texture, reused and disposed with the other textures. Both renderers consume the same fixed bins and numeric country IDs.

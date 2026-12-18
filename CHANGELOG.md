@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — Country intelligence
+- Dated offline World Bank WDI snapshot of nine corridor-region countries, GDP/population/surface area and derived GDP per capita.
+- Country selection by numeric geometry ID, keyboard-accessible country chooser, mode-specific 3D and 2D picking.
+- Four deterministic indicator overlays with fixed-bin legends, missing values and two-country same-year comparisons.
+- Provider abstraction, country data methodology, ADR 0005 and tests.
+
 ## 0.3.0 — Geospatial infrastructure
 - Typed asset catalog shared by WebGL and Canvas; independent lifecycle assertions and evidence labels.
 - Atomic local GeoJSON import and clear, bounded Point/LineString validation, fictional sample download, metadata search and status filters.

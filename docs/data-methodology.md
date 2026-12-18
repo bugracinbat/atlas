@@ -30,3 +30,6 @@ Document equations, units, source links, data timestamps, assumptions, version, 
 
 ## Imported geometry measurements
 ATLAS sums great-circle distances between supplied LineString vertices using a mean Earth radius of 6,371.0088 km. This is an approximate spherical surface length and does not measure terrain, surveyed alignment or travel distance. GeoJSON coordinate positions use longitude and latitude in WGS84; this application renders arcs instead of treating a GeoJSON line as a navigational route. See [asset contract](infrastructure-assets.md).
+
+## Country observations
+The bundled World Bank WDI snapshot includes 2025 nominal GDP and population, 2024 surface area and derived same-year GDP per capita, across nine countries only. Observation year and retrieval date are separate from the hypothetical scenario year. See [country intelligence](country-intelligence.md) for source URLs, attribution, precision and coverage.
