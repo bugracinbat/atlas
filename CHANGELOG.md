@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 — Production readiness
+- Explicit public-demo and local persistence deployment boundaries, fail-closed misconfiguration and loopback host/fetch metadata guard.
+- Enforced browser security policy, bounded request windows, body timeout, request correlation and structured redacted diagnostics.
+- Liveness/readiness endpoints, hardened Compose profiles, deployment smoke tests and operational runbook.
+- Patched PostCSS override and CI production advisory gate; no Next.js major upgrade.
+
 ## 0.13.0 — Performance and reliability
 - Adaptive module worker for larger graphs, cancellation, timeout fallback and no superseded path highlights; direct model for small graphs and bounded simulations.
 - Paginated vertex degree metrics, memoized search and feature calculations, coalesced Canvas redraws and redundant geometry/path update protection.

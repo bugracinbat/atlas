@@ -112,3 +112,7 @@ Phase 12 adds optional local Node-runtime route handlers and a durable SQLite re
 ## Performance and reliability
 
 Phase 13 isolates larger graph computation from the interaction thread and does not expose stale results while requests are pending. The renderer is draw-on-demand with geometry reuse, coalesced Canvas drawing and failure isolation. Workspace writes use a timeout and explicit recovery, not retries. CPU benchmarks and the initial JS budget are documented in [performance methodology](docs/performance.md) and [ADR 0014](docs/adr/0014-adaptive-analysis.md).
+
+## Deployment and security boundary
+
+Phase 14 separates public in-memory demo from local-only SQLite persistence. Runtime configuration forbids public database access, local browser requests require loopback host and port, and bounded abuse controls precede parsing or writes. Liveness is independent of data readiness; redacted logs correlate operation outcomes. See [deployment](docs/deployment.md) and [ADR 0015](docs/adr/0015-deployment-boundaries.md).

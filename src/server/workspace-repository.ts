@@ -1,3 +1,4 @@
+import {deployment} from "./deployment";
 import {DatabaseSync} from "node:sqlite";
 import {randomUUID} from "node:crypto";
 import {mkdirSync,existsSync,chmodSync} from "node:fs";
@@ -18,6 +19,7 @@ CREATE INDEX workspaces_owner_updated ON workspaces(owner, updated_at DESC, id);
 PRAGMA user_version = 1;
 `;
 export interface WorkspaceRepository {
+  ready():boolean;
   list(owner:string):WorkspaceSummary[];
   get(owner:string,id:string):WorkspaceRecord;
   create(owner:string,name:string,snapshot:WorkspaceSnapshot):WorkspaceRecord;
@@ -56,11 +58,12 @@ export class SqliteWorkspaceRepository implements WorkspaceRepository{
     });
   }
   delete(owner:string,id:string,revision:number):void{this.transaction(()=>{const row=this.row(owner,id);if(row.revision!==revision)throw new WorkspaceError(409,"Workspace changed elsewhere. Reload before deleting.");this.db.prepare("DELETE FROM workspaces WHERE owner=? AND id=? AND revision=?").run(owner,id,revision);});}
+  ready(){this.db.prepare("SELECT id,revision FROM workspaces LIMIT 1").get();return Number(this.db.prepare("PRAGMA user_version").get()?.user_version)===STORAGE_SCHEMA;}
   close(){this.db.close();}
 }
 let singleton:{path:string;database:SqliteWorkspaceRepository}|undefined;
 export function repository():WorkspaceRepository|null{
-  const path=process.env.ATLAS_DB_PATH;if(!path)return null;
-  if(!singleton||singleton.path!==path){singleton?.database.close();singleton={path,database:new SqliteWorkspaceRepository(path)};}
+  const path=deployment().databasePath;if(!path)return null;
+  if(!singleton||singleton.path!==path){singleton?.database.close();singleton=undefined;singleton={path,database:new SqliteWorkspaceRepository(path)};}
   return singleton.database;
 }

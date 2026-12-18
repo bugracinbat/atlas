@@ -670,3 +670,26 @@ test("storage network failure preserves model and supports manual recovery",asyn
   await expect(library.getByText("Local workspace storage ready.")).toBeVisible();
   await expect(page.getByRole("region",{name:"Illustrative model outcomes"})).toContainText("30.0");
 });
+
+test("production policy permits globe, worker and local downloads without CSP violations",async({page})=>{
+  await page.addInitScript(()=>{const violations:string[]=[];Object.defineProperty(window,"__atlasPolicyViolations",{value:violations});document.addEventListener("securitypolicyviolation",event=>violations.push(event.violatedDirective));});
+  const response=await page.goto("/");const headers=response!.headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["content-security-policy"]).not.toContain("unsafe-eval");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["permissions-policy"]).toContain("geolocation=()");
+  await expect(page.getByText("3D globe · WebGL",{exact:true})).toBeVisible();
+  await page.getByLabel("Import GeoJSON file").setInputFiles(networkFixture());
+  await expect(page.getByRole("region",{name:"Network analytics"})).toHaveAttribute("data-analysis-mode","worker");
+  const download=page.waitForEvent("download");await page.getByRole("link",{name:"Sample"}).click();expect((await download).suggestedFilename()).toContain(".geojson");
+  expect(await page.evaluate(()=>Reflect.get(window,"__atlasPolicyViolations"))).toEqual([]);
+});
+
+test("production health, readiness and local workspace responses avoid sensitive details",async({page})=>{
+  const health=await page.request.get("/api/health");expect(health.status()).toBe(200);expect(await health.json()).toEqual({status:"ok"});
+  const ready=await page.request.get("/api/ready");expect(ready.status()).toBe(200);expect(await ready.json()).toEqual({status:"ready",mode:"local",storage:"enabled"});
+  expect(ready.headers()["cache-control"]).toBe("no-store");
+  const denied=await page.request.get("/api/workspaces",{headers:{"sec-fetch-site":"cross-site"}});expect(denied.status()).toBe(403);expect(denied.headers()["set-cookie"]).toBeUndefined();
+  const list=await page.request.get("/api/workspaces");expect(list.status()).toBe(200);expect(list.headers()["x-request-id"]).toMatch(/^[a-f0-9-]{36}$/);
+});

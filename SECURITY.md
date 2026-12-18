@@ -1,25 +1,20 @@
 # Security
-ATLAS Phase 3 uses local client-side state, bundled geographic data and optional user-provided GeoJSON. Imports do not leave the browser. The parser bounds input size, feature/coordinate counts and metadata, rejects unsupported geometry and unsafe source URL schemes, and replaces the dataset only after complete validation. Source links are displayed as plain text; no request is made to verify them. There are no user accounts, backend services, stored credentials, payment workflows or live external APIs. This is not a claim of production security.
 
-Report vulnerabilities privately to the repository owner via GitHub's private vulnerability reporting if enabled. Otherwise request a private contact channel; do not disclose exploit details publicly. Keep dependencies locked, avoid committing environment files, minimize workflow permissions and validate all future data imports. Future persistence and authentication require a documented threat model before deployment.
+## Supported deployment boundary
 
-Country indicator data is bundled; source links are fixed HTTPS attribution destinations, not runtime ingestion targets. No external provider credentials or user-location data is required. Missing observations remain explicit.
+ATLAS is an analytical portfolio application, not a secure multi-tenant infrastructure platform. Public demo mode deliberately disables server persistence. Optional SQLite workspaces are supported only on a private, loopback-bound local installation. Anonymous session cookies scope records, not accounts or authenticated identity. Never expose local persistence through a public proxy.
 
-Curated energy source URLs are fixed attribution links. GeoJSON imports cannot create curated status or trusted energy metadata; unfamiliar properties are ignored. The dataset contains only broad regional schematics and dated public observations, no sensitive facility coordinates or operational telemetry.
+Report vulnerabilities privately to the repository owner via GitHub private vulnerability reporting if enabled; otherwise request a private channel. Please include version, reproduction, and impact without including personal workspace data, secrets or exploitation against a third party.
 
+## Threat model and controls
 
-Transportation sources are fixed public attribution links. Imports cannot forge trusted transport metadata. Geometry is broad and schematic; no schedules, operational telemetry, or facility-level precision are provided.
+- Imports are bounded by bytes, features, positions and metadata; only validated hypothetical or unverified user imports enter the catalog. No imported claims become curated evidence. Source URLs from imports are plain text, not fetched or executed.
+- Financial calculations and graph operations are bounded and deterministic; the worker receives geometry, not credentials, and never uses remote services. Downloads are local; no automatic persistence.
+- The workspace API validates deployment mode, exact loopback Host/port, supplied Origin and browser fetch metadata. It ignores forwarded host/IP. Session cookie is random, HTTP-only, SameSite Strict, Secure on HTTPS; only its hash is stored. Database ownership, parameterized statements, revision checks, quotas, 512 KiB streaming byte limit, 5-second body deadline and bounded process-local rate limiting are enforced.
+- Public mode with ATLAS_DB_PATH set returns unready and refuses storage without opening the database. Private local binding and host firewall remain necessary; Host headers do not authenticate arbitrary API clients.
+- Enforced Content Security Policy limits scripts, assets, connections and workers to the same origin (image data/blob allowed), blocks embedded frames and objects. Static Next hydration and existing style attributes require inline script/style allowances; production excludes unsafe-eval. Additional no-sniff, frame deny, no-referrer and permissions headers reduce browser attack surface.
+- Actual public TLS, HSTS, request limits and network-level traffic protections belong at the deployment's reverse proxy. No production authentication or distributed rate limiting is implemented.
+- JSON request logs intentionally contain only controlled metadata. Keep SQLite, backup files, logs and environment files out of version control and accessible only to the local operator.
+- Lock dependencies; CI gates high/critical advisories in production dependencies, and the build/test pipeline verifies the PostCSS override. Advisory scans are point-in-time checks, not a guarantee of security.
 
-Corridor authoring is local session state with bounded inputs and geometry, no network requests, and no persistence. User text is rendered as text; only validated hypothetical records enter the catalog. No user-created data can acquire curated evidence status.
-
-Simulation inputs are finite and bounded, with at most 40 annual operating rows. The pure engine makes no requests, and exported JSON is created from the last completed result locally. It contains the user-entered assumptions and source identity; no file is uploaded or persisted automatically.
-
-Scenario comparison allows at most three alternatives and seven bounded one-at-a-time perturbations using the existing validated model. User names remain plain text. Exports are local JSON downloads; no uploads, backend persistence or remote computation.
-
-Temporal schedules remain local, bounded and explicitly hypothetical; imported arbitrary dates never become trusted evidence. No new network requests, storage, credentials or executable imports are introduced.
-
-Network analytics accepts only existing validated asset geometry, excludes unverified imports and drafts, and does not perform external requests. Omission is restricted to hypothetical assets and never rewrites source data; the map overlay does not participate in picking.
-
-## Workspace API
-
-Optional local persistence is disabled unless ATLAS_DB_PATH is set. Same-origin JSON mutations, bounded streaming body, hashed anonymous session ownership, parameterized SQL, bounded record quotas and revision checks reduce local risks. Do not enable on an unauthenticated public host. No account recovery or production identity exists. See [persistence threat model](docs/workspace-persistence.md).
+For setup, threat-model decisions, backup and release checks see [deployment and operations](docs/deployment.md), [workspace persistence](docs/workspace-persistence.md) and [ADR 0015](docs/adr/0015-deployment-boundaries.md).
