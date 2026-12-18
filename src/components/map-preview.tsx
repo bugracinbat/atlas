@@ -45,8 +45,9 @@ export function MapPreview({ networkSegments,picking,onWaypoint,assets,boundarie
       const width = canvas.clientWidth, height = canvas.clientHeight;
       if (!width || !height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = width*dpr; canvas.height = height*dpr;
-      ctx.scale(dpr,dpr);
+      const pixelWidth=Math.round(width*dpr),pixelHeight=Math.round(height*dpr);
+      if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){canvas.width=pixelWidth;canvas.height=pixelHeight;}
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);ctx.lineCap="butt";
       const center=centerRef.current;
       const projection = view === "region"
         ? geoMercator().center(center).translate([width*.5,height*.51]).scale(Math.min(width/1.03,height/.58)*zoom)
@@ -106,7 +107,8 @@ export function MapPreview({ networkSegments,picking,onWaypoint,assets,boundarie
       const vignette=ctx.createRadialGradient(width*.5,height*.5,Math.min(width,height)*.23,width*.5,height*.5,Math.max(width,height)*.67);
       vignette.addColorStop(0,"#00000000");vignette.addColorStop(1,"#030a1355");ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
     }
-    const observer=new ResizeObserver(draw);observer.observe(canvas);draw();return()=>observer.disconnect();
+    let frame=0;const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});};
+    const observer=new ResizeObserver(schedule);observer.observe(canvas);schedule();return()=>{observer.disconnect();if(frame)cancelAnimationFrame(frame);};
   },[assets,boundaries,view,zoom,selected,resetKey,countryId,overlay,networkSegments]);
   return <canvas ref={canvasRef} className={`map-canvas ${picking?"waypoint-picking":""}`} data-picking={picking?"true":"false"} role="img" aria-label="Cartographic preview of the Trans-Caspian region. Green corridors are documented operational; blue dashed corridors are documented planned; amber is hypothetical and violet is unverified. Cyan overlay is a schematic graph path. Energy locations are schematic. Select features from the searchable catalog." onClick={event=>{const bounds=event.currentTarget.getBoundingClientRect();const x=event.clientX-bounds.left,y=event.clientY-bounds.top;if(picking){const position=inverseRef.current?.(x,y);if(position&&Math.abs(position[1])<=90&&Math.abs(position[0])<=180)onWaypoint(position);return;}if(countryId){const position=inverseRef.current?.(x,y);const id=position?countryAt(position):null;if(id)onCountry(id);return;}const point=pointsRef.current.find(p=>Math.hypot(p.x-x,p.y-y)<14);if(point){onSelect(point.asset);return;}const ctx=event.currentTarget.getContext("2d");if(!ctx)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=12;ctx.setLineDash([]);const line=linesRef.current.find(item=>ctx.isPointInStroke(item.path,x,y));ctx.restore();if(line)onSelect(line.asset);}}/>;
 }

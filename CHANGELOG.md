@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 — Performance and reliability
+- Adaptive module worker for larger graphs, cancellation, timeout fallback and no superseded path highlights; direct model for small graphs and bounded simulations.
+- Paginated vertex degree metrics, memoized search and feature calculations, coalesced Canvas redraws and redundant geometry/path update protection.
+- Renderer failure isolation and recoverable WebGL fallback, storage request deadline and explicit retry.
+- Reproducible benchmarks, enforced initial JS gzip budget, automated desktop/mobile worker and recovery tests.
+
 ## 0.12.0 — Workspace persistence
 - Optional local SQLite repository, transactional migration, typed CRUD API, browser-session ownership and revision checks.
 - Versioned input-only snapshots capture and restore committed corridors, schedules, imports, filters, last simulation and comparison.

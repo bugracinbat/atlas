@@ -4,15 +4,17 @@
 
 ATLAS is an open-development global infrastructure and economic scenario explorer. Its map-first interface is designed to help users understand geographic connections, construct transparent hypothetical infrastructure scenarios, and eventually compare their implications.
 
-> Phase 12 — v0.12.0: optional durable saved workspaces, versioned snapshot validation, local backend API and schematic network analytics. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
+> Phase 13 — v0.13.0: adaptive background network analysis, bounded degree rendering, renderer recovery, measured CPU benchmarks and an enforced initial JavaScript budget. ATLAS is not a live infrastructure database, an economic forecast, or a routing tool.
 
 ## Workspace preview
 
 ![ATLAS desktop workspace showing saved workspaces and geospatial analysis](docs/screenshots/desktop.webp)
 
-[View the mobile saved workspace panel](docs/screenshots/mobile.webp). Screenshots show the Phase 12 production build. [Network analytics](docs/screenshots/network-analytics.webp) · [Hypothetical experiment](docs/screenshots/network-experiment.webp) · [Lifecycle ledger](docs/screenshots/temporal-records.webp).
+[View the mobile saved workspace panel](docs/screenshots/mobile.webp). Screenshots show the Phase 12 production build; Phase 13 retains its visual design. [Network analytics](docs/screenshots/network-analytics.webp) · [Hypothetical experiment](docs/screenshots/network-experiment.webp) · [Lifecycle ledger](docs/screenshots/temporal-records.webp).
 
 ## Explore the workspace
+
+- Large visible network analyses run in a browser worker with stale-result cancellation, a bounded fallback and paginated vertex metrics.
 
 - Explicitly save, load, update or delete committed workspaces using optional local SQLite storage. Configure `ATLAS_DB_PATH` to enable the backend.
 - Rotate the 3D globe with mouse drag, touch or arrow keys; zoom via wheel, pinch or labeled controls. Select a hub to focus the camera.
@@ -46,7 +48,9 @@ npm run dev
 Open http://localhost:3000. To enable persistent workspaces locally, run `ATLAS_DB_PATH=.atlas/workspaces.sqlite npm run dev -- --hostname 127.0.0.1` or `docker compose up --build`. Without this variable, the offline workspace stays available and storage controls are disabled. Never expose the unauthenticated persistence server publicly.
 
 ```sh
-npm run check                 # ESLint, TypeScript, unit tests, production build
+npm run check                 # ESLint, TypeScript, unit tests, production build, JS budget
+npm run benchmark             # Reproducible synthetic CPU benchmarks
+npm run check:bundle          # Enforced gzip initial-route budget after build
 npx playwright install chromium
 npm run test:e2e              # desktop, mobile, and baseline axe scans
 ```
@@ -107,6 +111,8 @@ Optional local SQLite persistence and browser-session isolation are available. A
 | [Data sources and methodology](docs/data-methodology.md) | Provenance, assumptions and limits |
 | [Roadmap](docs/roadmap.md) | Phased development plan |
 | [ADR 0001](docs/adr/0001-map-preview.md) | Why the foundation uses a local Canvas map |
+| [Performance and reliability](docs/performance.md) | Worker strategy, tested recovery, benchmarks and bundle budget |
+| [ADR 0014](docs/adr/0014-adaptive-analysis.md) | Adaptive analysis and renderer design decisions |
 | [Workspace persistence](docs/workspace-persistence.md) | Snapshot schema, API, migrations, setup and security boundaries |
 | [ADR 0013](docs/adr/0013-local-workspace-persistence.md) | Local-first repository and adapter trade-offs |
 | [Network analytics](docs/network-analytics.md) | Graph construction, algorithms, experiment and map overlay |

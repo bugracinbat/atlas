@@ -15,7 +15,7 @@ const vector=(point:ReturnType<typeof toCartesian>)=>new THREE.Vector3(...point)
 export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks):GlobeEngine {
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
   renderer.setClearColor(0x000000,0);
-  renderer.debug.onShaderError=()=>callbacks.unavailable();
+  renderer.debug.onShaderError=()=>fail();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   const scene=new THREE.Scene();
@@ -45,7 +45,9 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
   const pathGroup=new THREE.Group();scene.add(pathGroup);
   const pathMaterial=new THREE.LineDashedMaterial({color:0x76e6f4,dashSize:.012,gapSize:.005,depthWrite:false});
   function clearPath(){for(const line of [...pathGroup.children]){pathGroup.remove(line);(line as THREE.Line).geometry.dispose();}}
+  let renderedSegments:readonly PathSegment[]|undefined;
   function setPath(segments:readonly PathSegment[]){
+    if(renderedSegments===segments)return;renderedSegments=segments;
     clearPath();
     for(const segment of segments){
       const count=Math.max(1,Math.ceil(distanceKm(segment.from,segment.to)/110));
@@ -80,23 +82,27 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
       }
       const geometry=new THREE.BufferGeometry().setFromPoints(points);const line=new THREE.Line(geometry,lineMaterials[assetStyleKey(asset)]);line.computeLineDistances();object=line;
     }
-    object.userData.asset=asset;rendered.set(asset.id,{asset,object});assetGroup.add(object);
+    geometryBuilds++;object.userData.asset=asset;rendered.set(asset.id,{asset,object});assetGroup.add(object);
   }
   let zoom=1,baseDistance=3.2,disposed=false,frame=0,animation=0,selectedId="";
   let countryId:string|null=null;let overlayMode:CountryOverlay="none";
+  let failed=false,drawCount=0,geometryBuilds=0,lastAssets:readonly Asset[]|undefined;
+  function fail(){if(failed||disposed)return;failed=true;cancelFocus();if(frame)cancelAnimationFrame(frame);frame=0;callbacks.unavailable();}
   let pointerStart:{x:number;y:number}|null=null;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
   raycaster.params.Line={threshold:.014};
   function draw(){
-    frame=0;if(disposed)return;
-    renderer.render(scene,camera);
+    frame=0;if(disposed||failed)return;
+    try{renderer.render(scene,camera);}catch{fail();return;}
+    if(failed)return;
+    canvas.dataset.drawCount=String(++drawCount);canvas.dataset.geometryBuilds=String(geometryBuilds);
     canvas.dataset.camera=camera.position.toArray().map(n=>n.toFixed(4)).join(",");
     canvas.dataset.zoom=zoom.toFixed(3);
     canvas.dataset.selected=selectedId;
     canvas.dataset.country=countryId??"";canvas.dataset.overlay=overlayMode;
     canvas.dataset.visibleAssets=String(rendered.size);canvas.dataset.pathSegments=String(pathGroup.children.length);
   }
-  function requestDraw(){if(!frame&&!disposed)frame=requestAnimationFrame(draw);}
+  function requestDraw(){if(!frame&&!disposed&&!failed)frame=requestAnimationFrame(draw);}
   function onControlChange(){
     if(disposed)return;
     const next=clampZoom(baseDistance/camera.position.length());
@@ -144,13 +150,14 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
     requestDraw();
   }
   function setAssets(assets:readonly Asset[],boundaries:boolean){
+    if(lastAssets===assets&&boundary.visible===boundaries)return;lastAssets=assets;
     const next=new Map(assets.map(asset=>[asset.id,asset]));
     for(const entry of [...rendered.values()])if(next.get(entry.asset.id)!==entry.asset)removeAsset(entry);
     for(const asset of assets)if(!rendered.has(asset.id))addAsset(asset);
     boundary.visible=boundaries;choose(selectedId);
   }
   function setCountry(id:string|null,overlay:CountryOverlay,shouldFocus=false){
-    countryId=id;overlayMode=overlay;textures.updateCountry(id,overlay);thematic.visible=!!id||overlay!=="none";
+    if(countryId!==id||overlayMode!==overlay){countryId=id;overlayMode=overlay;textures.updateCountry(id,overlay);thematic.visible=!!id||overlay!=="none";}
     if(id&&shouldFocus){const center=countryCenter(id);if(center)focus(vector(toCartesian(center)));}
     requestDraw();
   }
@@ -181,7 +188,7 @@ export function createGlobeEngine(canvas:HTMLCanvasElement, callbacks:Callbacks)
     else return;
     event.preventDefault();cancelFocus();spherical.makeSafe();setCamera(new THREE.Vector3().setFromSpherical(spherical),baseDistance/zoom);
   }
-  function onContextLost(event:Event){event.preventDefault();callbacks.unavailable();}
+  function onContextLost(event:Event){event.preventDefault();fail();}
   camera.position.copy(vector(toCartesian(GLOBE_CENTER,baseDistance)));
   controls.addEventListener("change",onControlChange);
   canvas.addEventListener("pointerdown",onPointerDown);canvas.addEventListener("pointerup",onPointerUp);canvas.addEventListener("pointercancel",onPointerCancel);

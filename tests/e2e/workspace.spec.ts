@@ -602,3 +602,71 @@ test("saved workspace restores committed corridors, timeline, last run and compa
   await expect(library.getByText("Deleted Caspian saved model. Current work remains in memory.")).toBeVisible();
   await expect(editor.getByRole("button",{name:/Persisted corridor Rail/})).toBeVisible();
 });
+
+function networkFixture(){
+  return {name:"performance.geojson",mimeType:"application/geo+json",buffer:Buffer.from(JSON.stringify({type:"FeatureCollection",features:[{type:"Feature",id:"perf",geometry:{type:"LineString",coordinates:Array.from({length:600},(_,i)=>[i/100,10])},properties:{name:"Synthetic performance corridor",category:"rail",status:"hypothetical"}}]}))};
+}
+
+test("large networks use a real worker, bound degree rows and discard replaced calculations",async({page})=>{
+  await page.goto("/");
+  const panel=page.getByRole("region",{name:"Network analytics"});
+  await expect(panel).toHaveAttribute("data-analysis-mode","direct");
+  const workers:string[]=[];page.on("worker",worker=>workers.push(worker.url()));
+  await page.getByLabel("Import GeoJSON file").setInputFiles(networkFixture());
+  await expect(panel).toHaveAttribute("data-analysis-mode","worker");
+  expect(workers.length).toBeGreaterThan(0);
+  await panel.getByText("Vertex degree and centrality").click();
+  const rows=panel.getByRole("region",{name:"Scrollable degree table"}).getByRole("row");
+  await expect(rows).toHaveCount(51);
+  await panel.getByRole("button",{name:"Next vertices"}).click();
+  await expect(panel.getByText(/Vertices 51–100 of/)).toBeVisible();
+  const scope=panel.getByLabel("Network scope");
+  await scope.selectOption("maritime");await scope.selectOption("rail");
+  await expect(panel).toHaveAttribute("data-analysis-mode","worker");
+  await expect(scope).toHaveValue("rail");
+  await page.getByRole("button",{name:"Clear import (1)"}).click();
+  await expect(panel).toHaveAttribute("data-analysis-mode","direct");
+  await expect(panel.getByRole("button",{name:"Next vertices"})).toHaveCount(0);
+});
+
+test("large network falls back when Web Workers cannot start",async({page})=>{
+  await page.addInitScript(()=>{Object.defineProperty(window,"Worker",{configurable:true,value:class {constructor(){throw new Error("Worker blocked");}}});});
+  await page.goto("/");
+  await page.getByLabel("Import GeoJSON file").setInputFiles(networkFixture());
+  const panel=page.getByRole("region",{name:"Network analytics"});
+  await expect(panel).toHaveAttribute("data-analysis-mode","fallback");
+  await expect(panel.getByText("Background analysis unavailable; calculated locally.")).toBeVisible();
+  await expect(panel.getByText("Graph nodes",{exact:true})).toBeVisible();
+});
+
+test("idle globe does not draw continuously and context loss recovers without discarding model",async({page})=>{
+  await page.goto("/");
+  const globe=page.getByRole("img",{name:/Interactive 3D globe/});
+  await expect(globe).toHaveAttribute("data-draw-count",/^[0-9]+$/);
+  await page.waitForTimeout(500);
+  const idle=await globe.getAttribute("data-draw-count"),builds=await globe.getAttribute("data-geometry-builds");
+  await page.waitForTimeout(500);await expect(globe).toHaveAttribute("data-draw-count",idle!);
+  await page.getByRole("button",{name:"Zoom in"}).click();
+  await expect(globe).not.toHaveAttribute("data-draw-count",idle!);
+  await expect(globe).toHaveAttribute("data-geometry-builds",builds!);
+  await page.getByRole("slider",{name:"Annual capacity"}).focus();await page.getByRole("slider",{name:"Annual capacity"}).press("End");
+  await page.getByRole("button",{name:"Update model preview"}).click();
+  await globe.evaluate(canvas=>canvas.dispatchEvent(new Event("webglcontextlost",{cancelable:true})));
+  await expect(page.getByText("2D globe fallback",{exact:true})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Illustrative model outcomes"})).toContainText("30.0");
+  await page.getByRole("button",{name:"Retry 3D"}).click();
+  await expect(page.getByText("3D globe · WebGL",{exact:true})).toBeVisible();
+});
+
+test("storage network failure preserves model and supports manual recovery",async({page})=>{
+  await page.route("**/api/workspaces",route=>route.abort());
+  await page.goto("/");
+  const library=page.getByRole("region",{name:"Saved workspaces"});
+  await expect(library.getByText("Unable to reach workspace storage. Refresh the list to retry.")).toBeVisible();
+  await page.getByRole("slider",{name:"Annual capacity"}).focus();await page.getByRole("slider",{name:"Annual capacity"}).press("End");
+  await page.getByRole("button",{name:"Update model preview"}).click();
+  await page.unroute("**/api/workspaces");
+  await library.getByRole("button",{name:"Refresh list"}).click();
+  await expect(library.getByText("Local workspace storage ready.")).toBeVisible();
+  await expect(page.getByRole("region",{name:"Illustrative model outcomes"})).toContainText("30.0");
+});

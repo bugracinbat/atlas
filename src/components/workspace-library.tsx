@@ -5,7 +5,8 @@ import {validateWorkspace,workspaceName,type WorkspaceRecord,type WorkspaceSnaps
 import {SectionHeading} from "./ui";
 
 async function request<T>(path:string,method="GET",data?:unknown):Promise<T>{
-  const response=await fetch("/api/workspaces"+path,{method,cache:"no-store",...(data===undefined?{}:{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})});
+  let response:Response;
+  try{response=await fetch("/api/workspaces"+path,{method,cache:"no-store",signal:AbortSignal.timeout(8000),...(data===undefined?{}:{headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})});}catch{throw new Error(method==="GET"?"Unable to reach workspace storage. Refresh the list to retry.":"Storage request interrupted. Refresh the list before retrying; the write may have completed.");}
   const result=await response.json();if(!response.ok)throw new Error(result.error??"Workspace request failed.");return result as T;
 }
 export function WorkspaceLibrary({capture,onRestore}:{capture:()=>WorkspaceSnapshot;onRestore:(snapshot:WorkspaceSnapshot)=>void}){
